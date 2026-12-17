@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction 55</title>
+<meta name="claude:search" content="Direction 55, un jeu de quiz sur la politique française ; le 55 rue du Faubourg-Saint-Honoré est l'adresse de l'Élysée. En mode solo, on suit une route de 10 niveaux, d'électeur à président, avec des étapes visibles, des QCM, des « Qui suis-je ? » à indices et des classements croisés, et on collectionne des cartes de candidats 2027 illustrées par des portraits dessinés jusqu'à devenir Président du jeu. Parties rapides et page pour préparer son vote. Style bleu, blanc, rouge avec un troupeau de moutons.">
+<link rel="icon" href="logo/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;600&family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f2e);--ink:light-dark(#0d1233,#f2f3fa);--blue:#1b2a8a;--hi:light-dark(#1b2a8a,#8fa2ff);--red:#e5283a;--soft:light-dark(#eef0fb,#161d4a);--line:light-dark(#d5d9ee,#2a3270);--ok:#1f8a4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+header{background:var(--blue);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;justify-content:space-between}
+header b{font:900 20px Archivo,sans-serif}
+.flag{display:flex;height:22px;width:33px;border-radius:3px;overflow:hidden;flex:none}.flag i{flex:1}
+main{flex:1;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.card{width:100%;max-width:1100px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:220px}}
+h1{font-size:clamp(34px,6vw,54px);font-weight:900}
+.lead{font-size:17px;max-width:52ch;margin:14px 0 22px}
+.defi{background:var(--red);color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-weight:600}
+button{font:800 17px Archivo,sans-serif;min-height:48px;padding:12px 22px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:var(--red);color:#fff}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+button:disabled{cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.modes{grid-template-columns:minmax(0,1fr)}}
+.modes button{text-align:left;display:grid;gap:4px;padding:16px 18px;min-height:96px}
+.modes button small{font:400 14px/1.35 Inter,sans-serif;opacity:.9}
+.modes button.b{background:var(--blue)}
+.meta{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:18px;font-size:14px;opacity:.8}
+svg{width:100%;height:auto;display:block}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-weight:600}
+.top .num{white-space:nowrap}
+.tag{display:inline-block;margin-bottom:4px;font:800 13px Archivo,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:3px 8px;margin-right:8px}
+.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.time{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:24px}
+.time i{display:block;height:100%;background:var(--red);width:100%}
+.q{font-size:clamp(22px,3.4vw,34px);font-weight:800;margin-bottom:20px;max-width:32ch}
+.clues{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px}
+.clues li{padding:12px 16px;border-radius:10px;background:var(--soft);border-left:5px solid var(--red);font-weight:600}
+.clues li.wait{border-left-color:var(--line);color:transparent;background:repeating-linear-gradient(-45deg,var(--soft) 0 10px,transparent 10px 20px);position:relative}
+.clues li.wait::after{content:"Indice à venir…";color:var(--ink);opacity:.55;position:absolute;left:16px;top:12px;font-weight:400}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opts button{background:var(--soft);color:var(--ink);text-align:left;font:600 17px Inter,sans-serif;border-color:var(--line);display:flex;gap:12px;align-items:center;min-height:60px}
+.opts button span{font:900 15px Archivo,sans-serif;background:var(--blue);color:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;flex:none}
+.opts button:not(:disabled):hover{border-color:var(--hi)}
+.opts .good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts .bad{background:var(--red);color:#fff;border-color:var(--red)}
+.opts button:disabled:not(.good):not(.bad){opacity:.55}
+.opts button.pick span{background:var(--red)}
+.opts button.pick{border-color:var(--red)}
+.opts small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.expl{margin-top:20px;padding:16px 18px;border-left:5px solid var(--blue);background:var(--soft);border-radius:0 10px 10px 0}
+.expl b{display:block;margin-bottom:4px;font-family:Archivo,sans-serif;font-size:18px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:720px){.res{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(72px,14vw,140px);font-weight:900;color:var(--hi)}
+.grade{font:900 clamp(24px,3.6vw,36px) Archivo,sans-serif;color:var(--red);margin:8px 0 6px}
+.ladder{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ladder li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:600}
+.ladder li span:last-child{flex:none}
+.ladder li.on{background:var(--blue);color:#fff}
+.share{margin-top:18px;padding:14px;border:2px dashed var(--line);border-radius:12px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.small{font-size:13px;opacity:.75;margin-top:14px}
+.vote{display:grid;gap:clamp(20px,3vw,32px)}
+.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.dates{grid-template-columns:minmax(0,1fr)}}
+.dates div{background:var(--blue);color:#fff;border-radius:14px;padding:16px 18px}
+.dates div.past{opacity:.55}
+.dates b{display:block;font:900 clamp(26px,4vw,34px) Archivo,sans-serif}
+.dates em{font-style:normal;display:inline-block;margin-top:6px;background:#fff;color:var(--blue);border-radius:6px;padding:2px 8px;font-weight:600;font-size:14px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps>li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--soft);border-radius:14px;padding:16px 18px}
+.steps input{width:26px;height:26px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+.steps h3{font-size:20px;margin-bottom:6px}
+.steps>li.done h3{text-decoration:line-through;opacity:.7}
+.steps p{margin:0 0 8px}
+.steps ul{margin:0 0 8px;padding-left:20px}
+.steps a{color:var(--hi);font-weight:600}
+.prog{font:800 18px Archivo,sans-serif}
+.solo{width:100%;text-align:left;display:grid;gap:4px;padding:18px 20px;background:var(--blue);min-height:96px;font-size:21px}
+.solo small{font:400 15px/1.4 Inter,sans-serif;opacity:.92}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 22px}
+.dots i{width:22px;height:8px;border-radius:4px;background:var(--soft);border:1px solid var(--line)}
+.dots i.now{background:var(--hi)}.dots i.ok{background:var(--ok);border-color:var(--ok)}.dots i.ko{background:var(--red);border-color:var(--red)}
+.won{margin:10px 0 0;font-weight:800;color:var(--red);font-family:Archivo,sans-serif;font-size:18px}
+.route{list-style:none;padding:0;margin:0;display:grid;gap:12px;position:relative}
+.route li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:14px 16px;border:2px solid transparent}
+.route li .n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:900 24px Archivo,sans-serif;background:var(--line);color:var(--ink)}
+.route li.done .n{background:var(--ok);color:#fff}.route li.cur{border-color:var(--red)}.route li.cur .n{background:var(--red);color:#fff}
+.route li.lock{opacity:.6}
+.route h3{font-size:20px}.route p{margin:2px 0 6px;font-size:15px}
+.route .dots{margin:0}
+.route li.goal{background:var(--blue);color:#fff}.route li.goal .n{background:#fff;color:var(--blue)}
+@media(max-width:560px){.route li{grid-template-columns:44px minmax(0,1fr)}.route li .n{width:44px;height:44px;font-size:20px}.route li button{grid-column:1/-1}}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.album div{border-radius:12px;padding:12px;background:var(--blue);color:#fff;min-height:84px}
+.expl.pic{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
+.album div img.ph{width:72px;height:72px;margin-bottom:8px;display:block}
+.expl.pic>img.ph{width:64px;height:64px}
+.cred{list-style:none;margin:0;padding:0;display:grid;gap:10px}.cred li{display:flex;gap:12px;align-items:center}.cred img{flex:none}.cred small{display:block;opacity:.85}.cred a{color:#fff}
+.album div svg{margin-bottom:8px;width:56px;height:56px}
+.expl.pic>svg{width:64px;height:64px}
+.album div b{display:block;font-family:Archivo,sans-serif;font-size:16px;line-height:1.15}
+.album div small{font-size:13px;opacity:.85}
+.album div.no{background:var(--soft);color:var(--ink);opacity:.6}
+.cert{text-align:center;background:var(--blue);color:#fff;border-radius:24px;padding:clamp(24px,5vw,56px);border:6px double #fff}
+.cert h1{color:#fff}.cert .who{font:900 clamp(30px,6vw,52px) Archivo,sans-serif;color:#fff;margin:14px 0;word-break:break-word}
+input[type=text]{font:16px Inter,sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;max-width:360px}
+.navl{background:none;border:2px solid #fff6;color:#fff;font-size:14px;min-height:40px;padding:6px 12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== Habillage « jeu mobile » bleu-blanc-rouge ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b1546;--ink:#ffffff;--blue:#2546c7;--hi:#ffd45c;--soft:#132270;--line:#3048b8;--gold:#f2c14e;--red:#e5283a;--ok:#22a35a}
+html{min-height:100%;background-color:#070f3a}
+body{min-height:100%;height:auto;font-family:Nunito,Inter,system-ui,sans-serif;font-weight:600;background:radial-gradient(circle at 15% 8%,#2f4fd8 0,transparent 38%),radial-gradient(circle at 90% 35%,#1f39b0 0,transparent 32%),radial-gradient(#ffffff40 1px,transparent 1.6px) 0 0/46px 46px,radial-gradient(#ffffff25 1px,transparent 1.4px) 23px 19px/61px 61px,linear-gradient(#10227a,#070f3a) 0 0/100% 100vh no-repeat,#070f3a}
+h1,h2,h3,.num,.grade,.prog,.big,header b,.cert .who{font-family:'Lilita One',Archivo,sans-serif;font-weight:400;letter-spacing:.3px}
+h1{text-shadow:0 4px 0 #050c33}
+header{background:#08124a;border-bottom:4px solid var(--gold)}
+button{font-family:'Lilita One',Archivo,sans-serif;font-weight:400;letter-spacing:.4px;border:3px solid var(--gold);border-radius:18px;background:linear-gradient(#ff5566,#c81d2e);color:#fff;box-shadow:0 5px 0 #7a0f1a,0 10px 20px #0007;text-shadow:0 2px 0 #0004;transition:transform .08s}
+button:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #7a0f1a}
+button.alt,.modes button.b,.solo,.navl{background:linear-gradient(#4366ec,#1d3aa8);color:#fff;box-shadow:0 5px 0 #0b1a5c,0 10px 20px #0007}
+.navl{border-width:2px;box-shadow:0 3px 0 #0b1a5c}
+.modes small,.solo small{font-family:Nunito,sans-serif;font-weight:600}
+.opts button{background:linear-gradient(#ffffff,#dde4ff);color:#0d1233;border:3px solid #fff;box-shadow:0 4px 0 #8d9ad6;font-family:Nunito,sans-serif;font-weight:800;text-shadow:none}
+.opts button span{background:linear-gradient(#4366ec,#1d3aa8);border-radius:10px}
+.opts .good{background:linear-gradient(#3cc874,#1a8a48);color:#fff;border-color:var(--gold);box-shadow:0 4px 0 #0e5a2d}
+.opts .bad{background:linear-gradient(#ff5566,#c81d2e);color:#fff;border-color:#fff;box-shadow:0 4px 0 #7a0f1a}
+.opts button.pick{border-color:var(--red)}
+.expl{background:#0f1d62;border:3px solid var(--gold);border-radius:18px}
+.clues li{background:#132270;border:2px solid #2a3fa8;border-left:6px solid var(--red);border-radius:14px}
+.clues li.wait{background:repeating-linear-gradient(-45deg,#132270 0 10px,#0e1a5c 10px 20px)}
+.clues li.wait::after{color:#fff}
+.bar,.time{background:#0a1446}
+.time i{background:linear-gradient(90deg,var(--gold),var(--red))}
+.bar i{background:var(--gold)}
+.tag{font-family:'Lilita One',sans-serif;font-weight:400;border:2px solid var(--gold);border-radius:10px;padding:3px 10px}
+.dots i{background:#0a1446;border-color:#3a4fb8}
+.dots i.now{background:var(--gold);border-color:var(--gold)}
+.album div{background:linear-gradient(#4366ec,#1d3aa8);border:3px solid var(--gold);border-radius:16px}
+.album div.no{background:#0f1d62;border:3px dashed #3a4fb8;color:#9fb0ee;opacity:1}
+.big{color:var(--hi)!important;text-shadow:0 5px 0 #050c33}
+.grade{color:#ff6b7a}
+.ladder li{background:#132270;border:2px solid #2a3fa8}.ladder li.on{background:var(--red);border-color:var(--gold)}
+.cert{background:linear-gradient(#2c50e0,#13277f);border:6px solid var(--gold)}
+.share{border-color:#3a4fb8;background:#0a1446}
+.dates div{background:linear-gradient(#4366ec,#1d3aa8);border:3px solid var(--gold)}
+.dates em{color:#1d3aa8}
+.steps>li{background:#132270;border:2px solid #2a3fa8}
+.steps a,.expl a{color:var(--hi)}
+input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
+.defi{border:3px solid var(--gold)}
+.small{opacity:.8}
+/* vies */
+.hearts{display:flex;gap:4px;align-items:center}
+.hearts svg{width:28px;height:26px}
+.top{align-items:center}
+/* carte de la route */
+.panel{background:linear-gradient(#16287e,#0d1a5a);border:3px solid var(--gold);border-radius:26px;padding:clamp(18px,4vw,32px);display:grid;gap:14px;justify-items:center;text-align:center;box-shadow:0 12px 30px #0008}
+.pill{display:inline-block;border:3px solid var(--gold);border-radius:999px;padding:4px 16px;font-family:'Lilita One',sans-serif;background:#0a1446}
+.path{display:flex;align-items:center;width:100%;max-width:640px}
+.path .lk{flex:1;height:5px;background:#2a3d9e;min-width:6px}.path .lk.on{background:var(--gold)}
+.node{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font:400 22px 'Lilita One',sans-serif;border:3px solid #3a4fb8;background:#0a1446;color:#8fa0e0;padding:0;min-height:0;box-shadow:none;text-shadow:none}
+.node svg{width:22px;height:22px}
+.node.done{background:linear-gradient(#ffe08a,#e0a823);border-color:#fff3;color:#5a3a00;cursor:pointer}
+.node.cur{background:linear-gradient(#4366ec,#1d3aa8);border-color:#fff;color:#fff;box-shadow:0 0 0 5px #ffd45c55,0 0 22px #ffd45c}
+.node.goal{background:linear-gradient(#ffe08a,#e0a823);border-color:var(--gold)}
+.node.goal.lockd{background:#0a1446;border-color:var(--gold)}
+@media(max-width:600px){.node{width:28px;height:28px;font-size:14px;border-width:2px}.node svg{width:14px;height:14px}.node.cur{box-shadow:0 0 0 3px #ffd45c55,0 0 12px #ffd45c}.path .lk{min-width:2px;height:3px}}
+.play{width:min(100%,420px);font-size:28px;min-height:64px}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="row" style="gap:12px"><img src="logo/icone.svg" alt="" width="38" height="38" style="border-radius:10px;box-shadow:0 0 0 2px #fff3"><b>Direction 55</b></div><div class="row" style="gap:12px"><span id="best" style="font-weight:600;font-size:14px"></span><button class="navl" id="nav">Préparer mon vote</button></div></header>
+<main><div class="card" id="app"></div></main>
+<template id="home">
+  <section class="hero">
+    <div>
+      <div class="defi" id="defi" hidden></div>
+      <h1>Prochain arrêt : le 55, rue du Faubourg-Saint-Honoré</h1>
+      <p class="lead">Le 55, c'est l'adresse de l'Élysée. Pour y arriver, il va falloir montrer tes connaissances générales. Alors en route… ou joue avec tes amis !</p>
+      <p style="margin:18px 0 8px;font-weight:700;font-family:'Lilita One',Archivo,sans-serif;font-size:20px">Partie défi : joue avec tes amis</p>
+      <p style="margin:0 0 10px">Une partie rapide, puis envoie-leur ton défi.</p>
+      <div class="modes">
+        <button class="b" id="m-pres"><span>Les présidents</span><small>De Gaulle à Macron : les 8 présidents de la Ve République</small></button>
+        <button id="m-2027"><span>Spécial 2027</span><small>Les personnalités annoncées pour la prochaine présidentielle</small></button>
+      </div>
+      <p style="margin:22px 0 8px;font-weight:700;font-family:'Lilita One',Archivo,sans-serif;font-size:20px">Ou fais la route tout seul</p>
+      <button class="solo" id="m-solo"><span>Mode solo : la route du 55</span><small id="solo-sub">10 niveaux, 3 vies par niveau, d'électeur à président. Collectionne les candidats en chemin.</small></button>
+      <p style="margin:22px 0 0"><button class="alt" id="m-vote" style="width:100%;display:grid;gap:4px;text-align:left"><span>Préparer mon vote</span><small style="font-family:Nunito,sans-serif;font-weight:600;opacity:.85">En quelques clics, vérifie si tu es prêt à voter : inscription, procuration, papiers.</small></button></p>
+      <div class="meta"><span>Score max 1 000 pts</span><span>3 types de manches</span><span>Uniquement des faits vérifiables</span></div>
+    </div>
+    <svg viewBox="0 0 512 512" role="img" aria-label="Logo de Direction 55 : le palais de l'Élysée et son drapeau, devant un troupeau de moutons dont un seul lève la tête et dit : Le 55, c'est moi !" style="max-width:460px;justify-self:center;box-shadow:0 24px 60px #1b2a8a55;border-radius:22%">
+<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24389e"/><stop offset="1" stop-color="#16217a"/></linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf7ec"/><stop offset="1" stop-color="#e9e0c8"/></linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e7f3"/></linearGradient>
+    <linearGradient id="page2" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e7f3"/></linearGradient>
+  <clipPath id="tr-clip"><rect width="512" height="512" rx="112"/></clipPath></defs>
+<rect width="512" height="512" rx="112" fill="url(#sky)"/>
+<g clip-path="url(#tr-clip)">
+<g transform="translate(250 30) scale(.86) translate(-256 -86)">
+  
+  <!-- mât et drapeau -->
+  <rect x="254" y="92" width="4" height="108" fill="#d8dcf0"/>
+  <path d="M258 96 h16 v44 h-16z" fill="#5b74ff"/>
+  <path d="M274 96 h16 v44 h-16z" fill="#ffffff"/>
+  <path d="M290 96 c6 1 11 0 16 -2 v44 c-5 2 -10 3 -16 2z" fill="#e5283a"/>
+  <!-- palais : ailes -->
+  <rect x="112" y="250" width="288" height="104" fill="url(#stone)"/>
+  <rect x="106" y="238" width="300" height="14" rx="2" fill="#fbf7ec"/>
+  <rect x="106" y="250" width="300" height="5" fill="#cfc4a4"/>
+  <g fill="#fbf7ec">
+    <rect x="110" y="226" width="292" height="5"/>
+    <rect x="114" y="230" width="4" height="9"/><rect x="128" y="230" width="4" height="9"/><rect x="142" y="230" width="4" height="9"/><rect x="156" y="230" width="4" height="9"/><rect x="170" y="230" width="4" height="9"/><rect x="184" y="230" width="4" height="9"/><rect x="198" y="230" width="4" height="9"/>
+    <rect x="310" y="230" width="4" height="9"/><rect x="324" y="230" width="4" height="9"/><rect x="338" y="230" width="4" height="9"/><rect x="352" y="230" width="4" height="9"/><rect x="366" y="230" width="4" height="9"/><rect x="380" y="230" width="4" height="9"/><rect x="394" y="230" width="4" height="9"/>
+  </g>
+  <!-- fenêtres des ailes -->
+  <g fill="#1b2a8a">
+    <rect x="126" y="266" width="16" height="30" rx="8" ry="6"/><rect x="156" y="266" width="16" height="30" rx="8" ry="6"/><rect x="186" y="266" width="16" height="30" rx="8" ry="6"/>
+    <rect x="310" y="266" width="16" height="30" rx="8" ry="6"/><rect x="340" y="266" width="16" height="30" rx="8" ry="6"/><rect x="370" y="266" width="16" height="30" rx="8" ry="6"/>
+    <rect x="126" y="310" width="16" height="34" rx="8" ry="6"/><rect x="156" y="310" width="16" height="34" rx="8" ry="6"/><rect x="186" y="310" width="16" height="34" rx="8" ry="6"/>
+    <rect x="310" y="310" width="16" height="34" rx="8" ry="6"/><rect x="340" y="310" width="16" height="34" rx="8" ry="6"/><rect x="370" y="310" width="16" height="34" rx="8" ry="6"/>
+  </g>
+  <!-- avant-corps central -->
+  <rect x="204" y="214" width="104" height="140" fill="#fffdf6"/>
+  <rect x="198" y="202" width="116" height="14" rx="2" fill="#fffdf6"/>
+  <rect x="198" y="214" width="116" height="5" fill="#cfc4a4"/>
+  <path d="M206 202 L256 176 L306 202 Z" fill="#fffdf6"/>
+  <path d="M222 198 L256 181 L290 198 Z" fill="#e9e0c8"/>
+  <circle cx="256" cy="193" r="5" fill="#1b2a8a"/>
+  <g fill="#1b2a8a"><rect x="224" y="232" width="16" height="30" rx="8" ry="6"/><rect x="248" y="232" width="16" height="30" rx="8" ry="6"/><rect x="272" y="232" width="16" height="30" rx="8" ry="6"/></g>
+  <path d="M242 354 v-38 a14 14 0 0 1 28 0 v38z" fill="#1b2a8a"/>
+  <g fill="#ffffff"><rect x="208" y="276" width="9" height="78"/><rect x="224" y="276" width="9" height="78"/><rect x="279" y="276" width="9" height="78"/><rect x="295" y="276" width="9" height="78"/></g>
+  <rect x="204" y="270" width="104" height="7" fill="#fffdf6"/>
+  <g fill="#d9cfb2"><rect x="215" y="276" width="2" height="78"/><rect x="231" y="276" width="2" height="78"/><rect x="286" y="276" width="2" height="78"/><rect x="302" y="276" width="2" height="78"/></g>
+  </g>
+<ellipse cx="256" cy="478" rx="230" ry="10" fill="#000" opacity=".2"/>
+<g fill="#e3e6f2" stroke="#bfc5df" stroke-width="2"><circle cx="44.8" cy="340.2" r="17.9"/><circle cx="59.5" cy="327.6" r="18.9"/><circle cx="80.5" cy="326.6" r="18.9"/><circle cx="96.2" cy="339.1" r="17.9"/><circle cx="55.3" cy="350.7" r="17.9"/><circle cx="84.7" cy="350.7" r="17.9"/><circle cx="70.0" cy="342.3" r="19.9"/></g><g fill="#e3e6f2" stroke="#bfc5df" stroke-width="2"><circle cx="134.8" cy="340.2" r="17.9"/><circle cx="149.5" cy="327.6" r="18.9"/><circle cx="170.5" cy="326.6" r="18.9"/><circle cx="186.2" cy="339.1" r="17.9"/><circle cx="145.3" cy="350.7" r="17.9"/><circle cx="174.7" cy="350.7" r="17.9"/><circle cx="160.0" cy="342.3" r="19.9"/></g><g fill="#e3e6f2" stroke="#bfc5df" stroke-width="2"><circle cx="224.8" cy="340.2" r="17.9"/><circle cx="239.5" cy="327.6" r="18.9"/><circle cx="260.5" cy="326.6" r="18.9"/><circle cx="276.2" cy="339.1" r="17.9"/><circle cx="235.3" cy="350.7" r="17.9"/><circle cx="264.7" cy="350.7" r="17.9"/><circle cx="250.0" cy="342.3" r="19.9"/></g><g fill="#e3e6f2" stroke="#bfc5df" stroke-width="2"><circle cx="314.8" cy="340.2" r="17.9"/><circle cx="329.5" cy="327.6" r="18.9"/><circle cx="350.5" cy="326.6" r="18.9"/><circle cx="366.2" cy="339.1" r="17.9"/><circle cx="325.3" cy="350.7" r="17.9"/><circle cx="354.7" cy="350.7" r="17.9"/><circle cx="340.0" cy="342.3" r="19.9"/></g><g fill="#e3e6f2" stroke="#bfc5df" stroke-width="2"><circle cx="402.8" cy="340.2" r="17.9"/><circle cx="417.5" cy="327.6" r="18.9"/><circle cx="438.5" cy="326.6" r="18.9"/><circle cx="454.2" cy="339.1" r="17.9"/><circle cx="413.3" cy="350.7" r="17.9"/><circle cx="442.7" cy="350.7" r="17.9"/><circle cx="428.0" cy="342.3" r="19.9"/></g><g transform="translate(428 296) scale(1.35)">
+  <g fill="#ffffff" stroke="#c9cde3" stroke-width="1.5"><circle cx="-14" cy="-22" r="13"/><circle cx="14" cy="-22" r="13"/><circle cx="0" cy="-30" r="13"/></g>
+  <ellipse cx="-24" cy="-4" rx="13" ry="5.5" fill="#1f2233" transform="rotate(-18 -24 -4)"/>
+  <ellipse cx="24" cy="-4" rx="13" ry="5.5" fill="#1f2233" transform="rotate(18 24 -4)"/>
+  <ellipse cx="0" cy="0" rx="16" ry="21" fill="#1f2233"/>
+  <g fill="#fff"><circle cx="-6.5" cy="-5" r="5"/><circle cx="6.5" cy="-5" r="5"/></g>
+  <g fill="#1b2a8a"><circle cx="-5" cy="-4" r="2.4"/><circle cx="8" cy="-4" r="2.4"/></g>
+  <path d="M-6 9 Q0 15 6 9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <g fill="#fff"><circle cx="-6" cy="-20" r="7"/><circle cx="6" cy="-21" r="7"/></g>
+</g><g fill="#1f2233"><rect x="72.6" y="434.8" width="11.1" height="42.0" rx="4"/><rect x="110.3" y="434.8" width="11.1" height="42.0" rx="4"/></g><g fill="#ffffff" stroke="#cdd2e6" stroke-width="2"><circle cx="64.8" cy="409.2" r="22.1"/><circle cx="83.0" cy="393.6" r="23.4"/><circle cx="109.0" cy="392.3" r="23.4"/><circle cx="128.5" cy="407.9" r="22.1"/><circle cx="77.8" cy="422.2" r="22.1"/><circle cx="114.2" cy="422.2" r="22.1"/><circle cx="96.0" cy="411.8" r="24.7"/></g><g fill="#1f2233"><rect x="182.6" y="434.8" width="11.1" height="42.0" rx="4"/><rect x="220.3" y="434.8" width="11.1" height="42.0" rx="4"/></g><g fill="#ffffff" stroke="#cdd2e6" stroke-width="2"><circle cx="174.8" cy="409.2" r="22.1"/><circle cx="193.0" cy="393.6" r="23.4"/><circle cx="219.0" cy="392.3" r="23.4"/><circle cx="238.5" cy="407.9" r="22.1"/><circle cx="187.8" cy="422.2" r="22.1"/><circle cx="224.2" cy="422.2" r="22.1"/><circle cx="206.0" cy="411.8" r="24.7"/></g><g fill="#1f2233"><rect x="292.6" y="434.8" width="11.1" height="42.0" rx="4"/><rect x="330.3" y="434.8" width="11.1" height="42.0" rx="4"/></g><g fill="#ffffff" stroke="#cdd2e6" stroke-width="2"><circle cx="284.8" cy="409.2" r="22.1"/><circle cx="303.0" cy="393.6" r="23.4"/><circle cx="329.0" cy="392.3" r="23.4"/><circle cx="348.5" cy="407.9" r="22.1"/><circle cx="297.8" cy="422.2" r="22.1"/><circle cx="334.2" cy="422.2" r="22.1"/><circle cx="316.0" cy="411.8" r="24.7"/></g><g fill="#1f2233"><rect x="396.6" y="434.8" width="11.1" height="42.0" rx="4"/><rect x="434.3" y="434.8" width="11.1" height="42.0" rx="4"/></g><g fill="#ffffff" stroke="#cdd2e6" stroke-width="2"><circle cx="388.8" cy="409.2" r="22.1"/><circle cx="407.0" cy="393.6" r="23.4"/><circle cx="433.0" cy="392.3" r="23.4"/><circle cx="452.5" cy="407.9" r="22.1"/><circle cx="401.8" cy="422.2" r="22.1"/><circle cx="438.2" cy="422.2" r="22.1"/><circle cx="420.0" cy="411.8" r="24.7"/></g>
+<path d="M292 178 h190 q14 0 14 14 v24 q0 14 -14 14 h-42 l-4 18 l-16 -18 h-128 q-14 0 -14 -14 v-24 q0 -14 14 -14z" fill="#ffffff" stroke="#e5283a" stroke-width="3"/>
+<text x="387" y="212" text-anchor="middle" font-family="Archivo,Arial Black,sans-serif" font-weight="900" font-size="21" fill="#1b2a8a">Le 55, c'est moi !</text>
+</g>
+</svg>
+
+  </section>
+</template>
+<template id="vote">
+  <section class="vote">
+    <div class="row" style="justify-content:space-between"><h1>Prêt à voter en 2027 ?</h1><span class="prog" id="prog"></span></div>
+    <p class="lead" style="margin:0">Quatre vérifications pour ne pas rester à la porte du bureau de vote. Coche-les au fur et à mesure : elles restent enregistrées sur cet appareil.</p>
+    <div class="dates" id="dates"></div>
+    <ol class="steps">
+      <li><input type="checkbox" id="c-ins" aria-label="Fait"><div><h3>Vérifier que je suis inscrit</h3>
+        <p>En deux minutes, le service officiel te dit si tu es inscrit et dans quel bureau voter.</p>
+        <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/services-en-ligne-et-formulaires/ISE">Interroger ma situation électorale (service-public.fr)</a></p>
+        <p>Pas inscrit ? Fais-le en ligne ou en mairie <b>avant le 12 mars 2027</b>. Certaines situations particulières, comme une naturalisation récente, permettent de s'inscrire plus tard : vois sur service-public.fr.</p></div></li>
+      <li><input type="checkbox" id="c-proc" aria-label="Fait"><div><h3>Absent le jour J ? Donner une procuration</h3>
+        <ul>
+          <li>Choisis un électeur de confiance. Il peut être inscrit dans une autre commune que toi, mais il votera dans <b>ton</b> bureau de vote.</li>
+          <li>Fais la demande sur <a href="https://www.maprocuration.gouv.fr">maprocuration.gouv.fr</a>. Il te faut son numéro national d'électeur et sa date de naissance (il les trouve sur sa carte électorale ou sur service-public.fr).</li>
+          <li>Avec une identité numérique certifiée France Identité, tout se fait en ligne. Sinon, valide la demande dans un commissariat, une gendarmerie ou un consulat.</li>
+          <li>Attends le courriel « Votre procuration a été validée ».</li>
+        </ul>
+        <p>Une même personne ne peut porter qu'une seule procuration établie en France. Fais-la le plus tôt possible : elle peut valoir pour les deux tours.</p></div></li>
+      <li><input type="checkbox" id="c-id" aria-label="Fait"><div><h3>Préparer une pièce d'identité</h3>
+        <p>Obligatoire dans les communes de 1 000 habitants et plus. Il faut l'original : photo, photocopie ou version sur téléphone refusées. L'application France Identité n'est pas acceptée.</p>
+        <p>Par exemple : carte d'identité, passeport, permis de conduire, carte Vitale avec photo. <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1361">Voir la liste complète</a></p>
+        <p>La carte électorale n'est pas obligatoire, mais elle indique ton bureau de vote.</p></div></li>
+      <li><input type="checkbox" id="c-bur" aria-label="Fait"><div><h3>Repérer mon bureau et l'horaire</h3>
+        <p>L'adresse est sur ta carte électorale ou sur le service officiel de l'étape 1. Les bureaux ouvrent à 8 h et ferment à 19 h, jusqu'à 20 h dans certaines grandes villes : vérifie auprès de ta mairie.</p></div></li>
+    </ol>
+    <p class="small" style="margin:0">Informations vérifiées sur service-public.fr et info.gouv.fr en décembre 2026. En cas de doute, la mairie fait foi.</p>
+    <div class="row"><button id="v-play">Jouer au quiz</button><button class="alt" id="v-copy">Copier le rappel pour mes proches</button><span class="small" id="v-msg" style="margin:0"></span></div>
+  </section>
+</template>
+<script>
+{
+/* ---------- Données : présidents (naissance, lieu, élection, mois à l'Élysée) ---------- */
+const PRES=[
+ {n:"Charles de Gaulle",b:"1890-11-22",l:"Lille",y:1958,age:68,mo:123,c:["Né le 22 novembre 1890 à Lille","Auteur de l'appel du 18 juin 1940","Fondateur de la Ve République"],e:"Charles de Gaulle, premier président de la Ve République (1959-1969)."},
+ {n:"Georges Pompidou",b:"1911-07-05",l:"Montboudif",y:1969,age:57,mo:57,c:["Né le 5 juillet 1911 à Montboudif, dans le Cantal","Ancien professeur de lettres, puis banquier","Seul président de la Ve mort en fonctions"],e:"Georges Pompidou, élu en 1969, mort à l'Élysée le 2 avril 1974."},
+ {n:"Valéry Giscard d'Estaing",b:"1926-02-02",l:"Coblence",y:1974,age:48,mo:84,c:["Né le 2 février 1926 à Coblence, en Allemagne","Ministre des Finances sous de Gaulle et sous Pompidou","Élu en 1974 à 48 ans"],e:"Valéry Giscard d'Estaing, président de 1974 à 1981."},
+ {n:"François Mitterrand",b:"1916-10-26",l:"Jarnac",y:1981,age:64,mo:168,c:["Né le 26 octobre 1916 à Jarnac, en Charente","Battu en 1965 puis en 1974","Élu à sa troisième tentative, en 1981"],e:"François Mitterrand, deux septennats : 14 ans à l'Élysée, un record."},
+ {n:"Jacques Chirac",b:"1932-11-29",l:"Paris",y:1995,age:62,mo:144,c:["Né le 29 novembre 1932 à Paris","Maire de Paris de 1977 à 1995","Élu en 1995, réélu en 2002"],e:"Jacques Chirac : un septennat puis le premier quinquennat."},
+ {n:"Nicolas Sarkozy",b:"1955-01-28",l:"Paris",y:2007,age:52,mo:60,c:["Né le 28 janvier 1955 à Paris","Devenu maire de Neuilly-sur-Seine à 28 ans","Élu en 2007 face à Ségolène Royal"],e:"Nicolas Sarkozy, président de 2007 à 2012."},
+ {n:"François Hollande",b:"1954-08-12",l:"Rouen",y:2012,age:57,mo:60,c:["Né le 12 août 1954 à Rouen","Premier secrétaire du Parti socialiste de 1997 à 2008","Élu en 2012 face au président sortant"],e:"François Hollande, président de 2012 à 2017."},
+ {n:"Emmanuel Macron",b:"1977-12-21",l:"Amiens",y:2017,age:39,mo:null,c:["Né le 21 décembre 1977 à Amiens","Ministre de l'Économie de 2014 à 2016","Élu en 2017 sans avoir jamais été élu auparavant"],e:"Emmanuel Macron, élu en 2017 à 39 ans, réélu en 2022."}
+];
+/* ---------- Données : personnalités annoncées pour 2027 (faits biographiques uniquement) ---------- */
+const CAND=[
+ {n:"Jean-Luc Mélenchon",b:"1951-08-19",c:["Né le 19 août 1951 à Tanger, au Maroc","Ancien sénateur socialiste, il fonde le Parti de gauche en 2008","Candidat en 2012, 2017 et 2022"]},
+ {n:"Dominique de Villepin",b:"1953-11-14",c:["Né le 14 novembre 1953 à Rabat, au Maroc","Célèbre pour son discours à l'ONU contre la guerre en Irak, en 2003","Premier ministre de 2005 à 2007"]},
+ {n:"Éric Zemmour",b:"1958-08-31",c:["Né le 31 août 1958 à Montreuil","Journaliste et essayiste","Fondateur de Reconquête, candidat en 2022"]},
+ {n:"Nicolas Dupont-Aignan",b:"1961-03-07",c:["Né le 7 mars 1961 à Paris","Maire de Yerres pendant plus de 20 ans","Candidat en 2012, 2017 et 2022"]},
+ {n:"Bernard Cazeneuve",b:"1963-06-02",c:["Né le 2 juin 1963 à Senlis","Ministre de l'Intérieur de 2014 à 2016","Premier ministre de décembre 2016 à mai 2017"]},
+ {n:"Bruno Retailleau",b:"1960-11-20",c:["Né le 20 novembre 1960 à Cholet","Longtemps sénateur de la Vendée","Ministre de l'Intérieur de 2024 à 2025, président des Républicains"]},
+ {n:"Xavier Bertrand",b:"1965-03-21",c:["Né le 21 mars 1965 à Châlons-sur-Marne","Ancien agent général d'assurances","Président de la région Hauts-de-France"]},
+ {n:"Marine Le Pen",b:"1968-08-05",c:["Née le 5 août 1968 à Neuilly-sur-Seine","Avocate de formation","Qualifiée au second tour en 2017 et en 2022"]},
+ {n:"Nathalie Arthaud",b:"1970-02-23",c:["Née le 23 février 1970 à Peyrins, dans la Drôme","Professeure d'économie et gestion","Porte-parole de Lutte ouvrière, candidate en 2012, 2017 et 2022"]},
+ {n:"Édouard Philippe",b:"1970-11-28",c:["Né le 28 novembre 1970 à Rouen","Maire du Havre","Premier ministre de 2017 à 2020"]},
+ {n:"Raphaël Glucksmann",b:"1979-01-15",c:["Né le 15 janvier 1979 à Boulogne-Billancourt","Fils du philosophe André Glucksmann","Cofondateur de Place publique, député européen"]},
+ {n:"Teddy Riner",b:"1989-04-07",c:["Né le 7 avril 1989 à Pointe-à-Pitre, en Guadeloupe","Onze fois champion du monde, cinq fois champion olympique","Candidat surprise, annoncé en novembre 2026, « ni de droite ni de gauche »"]},
+ {n:"Gabriel Attal",b:"1989-03-16",c:["Né le 16 mars 1989 à Clamart","Ministre de l'Éducation nationale en 2023","Plus jeune Premier ministre de la Ve République, en 2024"]}
+];
+/* ---------- QCM : [question, options, index bonne réponse, anecdote] ---------- */
+const QP=[
+["En quelle année les Français élisent-ils pour la première fois leur président au suffrage universel direct ?",["1958","1965","1981","Le jour où on a inventé les sondages"],1,"En décembre 1965. En 1958, de Gaulle avait été élu par un collège d'environ 80 000 grands électeurs."],
+["Combien de parrainages d'élus faut-il pour être candidat ?",["100","500","1 000","Un like de sa mère"],1,"500 signatures d'élus d'au moins 30 départements. Le savais-tu ? En 1965, il n'en fallait que 100."],
+["Depuis quelle élection le mandat présidentiel dure-t-il cinq ans ?",["1995","2002","2007","Depuis toujours, c'est écrit sur la porte"],1,"Le quinquennat est adopté par référendum en 2000 et s'applique pour la première fois en 2002."],
+["Quel est le record de score au second tour ?",["58,55 %","66,10 %","82,21 %","99 %, comme dans certains pays…"],2,"Jacques Chirac, 82,21 % face à Jean-Marie Le Pen en 2002."],
+["Quel président a passé le plus de temps à l'Élysée ?",["Charles de Gaulle","François Mitterrand","Jacques Chirac","Le chat de l'Élysée"],1,"François Mitterrand, 14 ans (1981-1995). Côté animaux, l'Élysée a surtout eu des chiens, comme Nemo, adopté par Emmanuel Macron en 2017."],
+["Qui assure l'intérim si la présidence devient vacante ?",["Le Premier ministre","Le président du Sénat","Le président de l'Assemblée","Le plus âgé du Conseil des ministres"],1,"Le président du Sénat. Alain Poher l'a fait deux fois, en 1969 et en 1974."],
+["Avec quel score Giscard d'Estaing bat-il Mitterrand en 1974 ?",["50,81 %","55,2 %","60,1 %","À pile ou face"],0,"50,81 % contre 49,19 % : environ 425 000 voix d'écart."],
+["Quel président n'a pas cherché à se représenter alors qu'il le pouvait ?",["Nicolas Sarkozy","François Hollande","Valéry Giscard d'Estaing","Charles de Gaulle"],1,"En décembre 2016, François Hollande renonce : une première pour un président sortant qui pouvait se représenter."],
+["En quelle année a eu lieu le premier débat télévisé d'entre-deux-tours ?",["1965","1974","1981","1995"],1,"En 1974, entre Giscard et Mitterrand, avec la célèbre réplique : « Vous n'avez pas le monopole du cœur. »"],
+["Quel président est né hors de France ?",["Georges Pompidou","Valéry Giscard d'Estaing","Jacques Chirac","François Hollande"],1,"Valéry Giscard d'Estaing est né à Coblence, en Allemagne, où son père était en poste."]
+];
+const QC=[
+["Quelles deux personnalités annoncées pour 2027 sont nées au Maroc ?",["Mélenchon et Villepin","Philippe et Attal","Le Pen et Zemmour","Bertrand et Glucksmann"],0,"Jean-Luc Mélenchon est né à Tanger, Dominique de Villepin à Rabat."],
+["Quel est l'âge minimum pour être candidat à la présidentielle ?",["18 ans","23 ans","35 ans","L'âge de raison"],0,"18 ans depuis la loi organique de 2011. Il fallait 23 ans auparavant."],
+["De quelle ville Édouard Philippe est-il le maire ?",["Rouen","Le Havre","Caen","Saint-Tropez"],1,"Le Havre. Il en a été maire une première fois de 2010 à 2017, avant Matignon."],
+["Quel score Jean-Luc Mélenchon obtient-il au premier tour de 2022 ?",["11,1 %","17,0 %","21,95 %","42 %"],2,"21,95 %, à environ 420 000 voix de la qualification pour le second tour."],
+["Quel record détient Gabriel Attal ?",["Plus jeune député","Plus jeune Premier ministre de la Ve","Plus long discours à l'Assemblée","Plus de selfies en une journée"],1,"Nommé en janvier 2024 à 34 ans, il bat le record de Laurent Fabius (37 ans en 1984)."],
+["Combien de fois Marine Le Pen a-t-elle été candidate à la présidentielle ?",["Une fois","Deux fois","Trois fois","Elle a arrêté de compter"],2,"Trois fois : 2012, 2017 et 2022. Elle accède au second tour en 2017 et en 2022."],
+["Quel métier exerce Nathalie Arthaud ?",["Infirmière","Professeure","Avocate","Influenceuse"],1,"Professeure d'économie et gestion dans un lycée de la région parisienne."],
+["Combien de signatures d'élus chaque candidat doit-il réunir ?",["100","500","5 000","Autant que d'abonnés TikTok"],1,"500 parrainages, venant d'au moins 30 départements ou collectivités, et pas plus de 50 d'un même département."],
+["Quelle région préside Xavier Bertrand ?",["Île-de-France","Grand Est","Hauts-de-France","La région des bisous"],2,"Les Hauts-de-France, depuis 2016."],
+["Quel parti Éric Zemmour a-t-il fondé ?",["Les Patriotes","Reconquête","Debout la France","Le Club des Cinq"],1,"Reconquête, fondé fin 2021. Les Patriotes, c'est Florian Philippot ; Debout la France, Nicolas Dupont-Aignan."]
+];
+/* ---------- Manches de classement ---------- */
+const ORD={
+ pres:[
+  {q:"Du plus âgé au plus jeune (date de naissance)",k:p=>p.b,asc:true,lab:p=>"né en "+p.b.slice(0,4)},
+  {q:"Du plus jeune au plus âgé lors de leur première élection",k:p=>p.age,asc:true,lab:p=>p.age+" ans en "+p.y},
+  {q:"Du plus long au plus court passage à l'Élysée",k:p=>p.mo,asc:false,lab:p=>Math.floor(p.mo/12)+' ans'+(p.mo%12?' et '+p.mo%12+' mois':'')},
+  {q:"Dans l'ordre chronologique de leur première élection",k:p=>p.y,asc:true,lab:p=>"élu en "+p.y}
+ ],
+ cand:[
+  {q:"Du plus âgé au plus jeune",k:p=>p.b,asc:true,lab:p=>"né·e en "+p.b.slice(0,4)},
+  {q:"Du plus jeune au plus âgé",k:p=>p.b,asc:false,lab:p=>"né·e en "+p.b.slice(0,4)}
+ ]
+};
+const GR=[[0,"Descendu au premier arrêt"],[300,"Coincé dans les bouchons"],[500,"Arrivé rue du Faubourg-Saint-Honoré"],[700,"Devant la grille du 55"],[900,"Bienvenue au 55 !"]];
+const YES=["Feu vert !","Ça roule !","Le 55 se rapproche.","Prochain arrêt : l'Élysée.","Le Conseil constitutionnel valide."],NO=["Feu rouge.","Demi-tour !","Tu as raté l'arrêt.","Bulletin nul.","Mauvaise sortie."];
+const T=15,TW=21,N=10;
+const $=s=>document.querySelector(s),app=$('#app');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const grade=s=>GR.filter(g=>s>=g[0]).pop()[1];
+let st,timer,best={};
+try{best=JSON.parse(localStorage.getItem('qcm-elysee-best2')||'{}')||{}}catch(e){}
+const showBest=()=>{const t=[best.pres&&`Présidents ${best.pres}`,best.cand&&`2027 ${best.cand}`].filter(Boolean);$('#best').textContent=t.length?'Records : '+t.join(' · '):''};
+
+const DATES=[["2027-03-12","12 mars 2027","Dernier jour pour s'inscrire"],["2027-04-18","18 avril 2027","Premier tour"],["2027-05-02","2 mai 2027","Second tour"]];
+const CK=['c-ins','c-proc','c-id','c-bur'];
+function vote(){
+  clearInterval(timer);if(location.hash!=='#voter')history.replaceState(null,'','#voter');
+  app.innerHTML='';app.append($('#vote').content.cloneNode(true));
+  const now=new Date();now.setHours(0,0,0,0);
+  $('#dates').innerHTML=DATES.map(([d,l,t])=>{const [y,m,j]=d.split('-').map(Number),n=Math.round((new Date(y,m-1,j)-now)/864e5);return`<div class="${n<0?'past':''}"><span>${t}</span><b>${l}</b><em>${n>1?'dans '+n+' jours':n===1?'demain':n===0?"aujourd'hui":'passé'}</em></div>`}).join('');
+  let done={};try{done=JSON.parse(localStorage.getItem('qcm-elysee-vote')||'{}')||{}}catch(e){}
+  const paint=()=>{let k=0;CK.forEach(id=>{const c=$('#'+id);c.checked=!!done[id];c.closest('li').classList.toggle('done',c.checked);if(c.checked)k++});$('#prog').textContent=k===4?'Prêt à voter !':`${k} / 4`};
+  CK.forEach(id=>$('#'+id).onchange=e=>{done[id]=e.target.checked;try{localStorage.setItem('qcm-elysee-vote',JSON.stringify(done))}catch(err){}paint()});
+  paint();
+  $('#v-play').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);home()};
+  const txt="Présidentielle 2027 : 1er tour le 18 avril, 2nd tour le 2 mai. Inscription sur les listes avant le 12 mars. Vérifie ton inscription sur service-public.fr et, si tu es absent, fais ta procuration sur maprocuration.gouv.fr. N'oublie pas ta pièce d'identité !";
+  $('#v-copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#v-msg').textContent='Copié !'}catch(e){$('#v-msg').textContent=txt}};
+  scrollTo(0,0);
+}
+function home(){
+  clearInterval(timer);
+  app.innerHTML='';app.append($('#home').content.cloneNode(true));showBest();
+  const m=location.hash.match(/^#defi-(pres|2027)-(\d{1,4})$/);
+  if(m){const d=$('#defi');d.hidden=false;d.textContent=`Un ami te défie en mode ${m[1]==='pres'?'« Les présidents »':'« Spécial 2027 »'} : il a fait ${m[2]} points. Feras-tu mieux ?`}
+  $('#m-vote').onclick=vote;$('#m-solo').onclick=soloMap;
+  if(solo.lvl>0)$('#solo-sub').textContent=solo.lvl>=NL?'Tu es Président·e du jeu ! Rejoue pour compléter ta collection.':`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. ${solo.cards.length} cartes candidats sur ${ALLC}.`;
+  $('#m-pres').onclick=()=>start('pres');$('#m-2027').onclick=()=>start('cand');
+}
+/* construit une partie : 5 QCM, 3 « Qui suis-je ? », 2 classements */
+function build(mode){
+  const people=mode==='pres'?PRES:CAND,bank=mode==='pres'?QP:QC;
+  const qcm=shuffle(bank).slice(0,5).map(q=>{const o=shuffle(q[1].map((t,i)=>({t,c:i===q[2]})));return{t:'qcm',q:q[0],o,e:q[3]}});
+  const who=shuffle(people).slice(0,3).map(p=>{const others=shuffle(people.filter(x=>x!==p)).slice(0,3);return{t:'who',c:p.c,o:shuffle([p,...others]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`}});
+  const ord=shuffle(ORD[mode==='pres'?'pres':'cand']).slice(0,2).map(r=>{
+    const pool=shuffle(people.filter(p=>r.k(p)!=null));const items=[],seen=new Set();
+    for(const p of pool){const v=r.k(p);if(!seen.has(v)){seen.add(v);items.push(p)}if(items.length===4)break}
+    const sorted=items.slice().sort((a,b)=>(r.k(a)<r.k(b)?-1:1)*(r.asc?1:-1));
+    return{t:'order',q:r.q,items:shuffle(items).map(p=>({t:p.n,l:r.lab(p)})),sol:sorted.map(p=>p.n)}});
+  return mix(qcm,who,ord);
+}
+function mix(q,w,o){return[q[0],w[0],q[1],o[0],q[2],w[1],q[3],o[1],w[2],q[4]]}
+function start(mode){st={mode,qs:build(mode),i:0,score:0,ok:0};ask()}
+function head(label){if(st.mode==='solo')return soloHead(label);const n=st.qs.length;return`<div class="top"><span><span class="tag">${label}</span>Manche ${st.i+1} / ${n}</span><span class="num" id="sc">${st.score} pts</span></div><div class="bar"><i style="width:${st.i/n*100}%"></i></div>`}
+function runTimer(sec,tick,out){const t0=performance.now(),tb=$('#tb');clearInterval(timer);timer=setInterval(()=>{const el=(performance.now()-t0)/1000;tb.style.width=Math.max(0,1-el/sec)*100+'%';tick&&tick(el);if(el>=sec)out()},100);return t0}
+function ask(){
+  const q=st.qs[st.i];
+  if(q.t==='qcm'){
+    app.innerHTML=head('QCM')+`<div class="time"><i id="tb"></i></div><h2 class="q">${q.q}</h2><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
+    const t0=runTimer(T,null,()=>choose(-1));
+    const choose=k=>{clearInterval(timer);const left=Math.max(0,T-(performance.now()-t0)/1000);const good=k>=0&&q.o[k].c;reveal(k);finish(good?50+Math.round(left/T*50):0,k<0,q.e)};
+    bind(choose);
+  }else if(q.t==='who'){
+    app.innerHTML=head('Qui suis-je\u00a0?')+`<div class="time"><i id="tb"></i></div><h2 class="q">Qui suis-je ? Moins il te faut d'indices, plus tu marques.</h2><ol class="clues">${q.c.map((c,i)=>`<li class="${i?'wait':''}">${c}</li>`).join('')}</ol><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
+    let shown=1;const lis=app.querySelectorAll('.clues li');
+    runTimer(TW,el=>{const n=Math.min(3,1+Math.floor(el/7));while(shown<n){lis[shown++].classList.remove('wait')}},()=>choose(-1));
+    const choose=k=>{clearInterval(timer);lis.forEach(l=>l.classList.remove('wait'));const good=k>=0&&q.o[k].c;reveal(k);finish(good?[100,70,40][shown-1]:0,k<0,(good?`Trouvé avec ${shown} indice${shown>1?'s':''}. `:'')+q.e)};
+    bind(choose);
+  }else{
+    app.innerHTML=head('Classement')+`<div class="time"><i id="tb" style="width:100%"></i></div><h2 class="q">${q.q}</h2><p style="margin:-8px 0 16px">Touche les noms dans le bon ordre. Touche à nouveau pour annuler.</p><div class="opts">${q.items.map((o,k)=>`<button data-k="${k}"><span>·</span><div>${o.t}</div></button>`).join('')}</div><div class="row" style="margin-top:16px"><button id="ok" disabled>Valider mon classement</button></div><div id="after"></div>`;
+    const order=[],btns=[...app.querySelectorAll('.opts button')],okb=$('#ok');
+    const paint=()=>{btns.forEach((b,k)=>{const p=order.indexOf(k);b.querySelector('span').textContent=p<0?'·':p+1;b.classList.toggle('pick',p>=0)});okb.disabled=order.length<btns.length};
+    btns.forEach((b,k)=>b.onclick=()=>{const p=order.indexOf(k);p<0?order.push(k):order.splice(p,1);paint()});
+    const t0=runTimer(30,null,()=>validate());
+    const validate=()=>{clearInterval(timer);okb.remove();let right=0;
+      btns.forEach((b,k)=>{b.disabled=true;b.classList.remove('pick');const p=order.indexOf(k),sp=q.sol.indexOf(q.items[k].t);if(p===sp){right++;b.classList.add('good')}else b.classList.add('bad');b.querySelector('span').textContent=sp+1;b.querySelector('div').innerHTML=`${q.items[k].t}<small>${q.items[k].l}</small>`});
+      btns.sort((a,b)=>q.sol.indexOf(q.items[+a.dataset.k].t)-q.sol.indexOf(q.items[+b.dataset.k].t)).forEach(b=>b.parentNode.append(b));
+      const timeout=order.length<btns.length&&right===0;
+      finish(right*25,false,`${right} sur 4 à la bonne place. Le bon ordre : ${q.sol.join(', ')}.${q.note?' '+q.note:''}`,right===4,timeout)};
+    okb.onclick=validate;
+  }
+}
+function bind(fn){app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>fn(+b.dataset.k))}
+function reveal(k){const q=st.qs[st.i];app.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;if(q.o[i].c)b.classList.add('good');else if(i===k)b.classList.add('bad')})}
+function finish(pts,timeout,txt,perfect,abst){
+  const good=perfect!==undefined?(st.mode==='solo'?pts>=75:perfect):pts>0,q=st.qs[st.i],n=st.qs.length;
+  st.score+=pts;if(good)st.ok++;if(st.res)st.res[st.i]=good;if(st.mode!=='solo')$('#sc').textContent=st.score+' pts';
+  let card='';if(good&&q.card){card=q.card;const fresh=!solo.cards.includes(card);if(fresh){solo.cards.push(card);saveSolo()}card=(fresh?'Carte gagnée : ':'Carte déjà dans ta collection : ')+card+' !'}
+  if(st.mode==='solo'){const d=app.querySelectorAll('.dots i')[st.i];if(d)d.className=good?'ok':'ko';if(!good){st.lives--;const h=app.querySelector('.hearts');if(h)h.outerHTML=hearts()}}
+  const title=timeout||abst?'Tu t\'es abstenu.':(good?pick(YES):pts>0?'Pas mal, mais ça bouchonne.':pick(NO))+(pts?` +${pts} pts`:'');
+  const S=st.mode==='solo',over=S&&st.lives<=0;
+  const who=q.card||(q.t==='who'&&q.o.find(o=>o.c).t)||'',pic=typeof avatar==='function'&&who?avatar(who,64):'';
+  const a=$('#after');a.innerHTML=`<div class="expl${pic?' pic':''}">${pic}<div><b></b><span></span>${card?'<p class="won"></p>':''}</div></div><div class="row" style="margin-top:18px"><button id="nx">${over?'Plus de vies…':st.i+1<n?(S?'Étape suivante':'Manche suivante'):(S?'Fin du niveau':'Voir mon résultat')}</button></div>`;
+  a.querySelector('b').textContent=title;a.querySelector('span').textContent=txt;if(card)a.querySelector('.won').textContent=card;
+  $('#nx').onclick=()=>{st.i++;st.i<n&&!over?ask():(S?levelEnd():end())};$('#nx').focus({preventScroll:true});
+}
+function end(){
+  const s=st.score,g=grade(s),key=st.mode,rec=s>(best[key]||0);
+  if(rec){best[key]=s;try{localStorage.setItem('qcm-elysee-best2',JSON.stringify(best))}catch(e){}}
+  const tagm=key==='pres'?'pres':'2027',name=key==='pres'?'Les présidents':'Spécial 2027';
+  const url=location.href.split('#')[0]+'#defi-'+tagm+'-'+s;
+  const txt=`J'ai fait ${s} points sur Direction 55 (${name}) : je suis « ${g} ». Tu fais mieux ? ${url}`;
+  app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">Mode ${name}${rec?' : nouveau record !':''}</p>
+  <div class="big num">${s}</div><p style="margin:0">points sur 1 000, ${st.ok} manches parfaites sur ${st.qs.length}</p><div class="grade">${g}</div>
+  <div class="share" id="sh"></div>
+  <div class="row" style="margin-top:14px"><button id="cp">Copier mon défi</button><button class="alt" id="again">Rejouer</button><button class="alt" id="sw">Changer de mode</button></div>
+  <p class="small" id="cpmsg">Colle le texte sur tes réseaux : tes amis arriveront directement sur le défi.</p>
+  ${key==='cand'?'<p class="small">Personnalités annoncées ou pressenties selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel.</p>':''}</div>
+  <ol class="ladder">${GR.slice().reverse().map(x=>`<li class="${x[1]===g?'on':''}"><span>${x[1]}</span><span>${x[0]} pts et +</span></li>`).join('')}</ol></section>`;
+  $('#sh').textContent=txt;
+  $('#again').onclick=()=>start(key);$('#sw').onclick=home;
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié ! À toi de faire le buzz.'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionne le texte ci-dessus.'}};
+}
+
+/* Avatars dessinés des personnalités : style kawaii, même traitement pour tous */
+const AV={
+ "Jean-Luc Mélenchon":{sk:"#f3cdb0",h:"short",hc:"#a3a3a3",g:"rect",tie:"#7a1f2b"},
+ "Marine Le Pen":{sk:"#f7dac6",h:"long",hc:"#ecd38f",f:1,top:"#f4f4f4"},
+ "Raphaël Glucksmann":{sk:"#efc9a8",h:"short",hc:"#3b3029",stub:"#5a4a40",tie:"#1d2440"},
+ "Bruno Retailleau":{sk:"#f1cdae",h:"short",hc:"#6b6560",g:"round",tie:"#1d2440"},
+ "Xavier Bertrand":{sk:"#f4cfb2",h:"recede",hc:"#d2d2d2",tie:"#2f4a8a"},
+ "Édouard Philippe":{sk:"#f3d0b0",h:"short",hc:"#4a3d35",b:"#ddd6cf",tie:"#1d2440"},
+ "Nicolas Dupont-Aignan":{sk:"#f3cfb0",h:"side",hc:"#8f8a86",tie:"#2f4a8a"},
+ "Gabriel Attal":{sk:"#f1cbaa",h:"side",hc:"#3a2b22",tie:"#1d2440"},
+ "Dominique de Villepin":{sk:"#e8bb96",h:"swept",hc:"#ececec",tie:"#1d2440"},
+ "Éric Zemmour":{sk:"#edc6a6",h:"bald",hc:"#8c8680",tie:"#2f4a8a"},
+ "Bernard Cazeneuve":{sk:"#f4d0b0",h:"bald",hc:"#bdb8b2",g:"round",tie:"#1d2440"},
+ "Nathalie Arthaud":{sk:"#f3cfb0",h:"bob",hc:"#4a3426",f:1,top:"#3d4a7a"},
+ "Teddy Riner":{sk:"#7b4b2f",h:"none",hc:"#1a1210",stub:"#1a1210",tie:"#1d2440"},
+ "Florian Philippot":{sk:"#f3d0b0",h:"short",hc:"#2e241e",tie:"#1d2440"},
+ "David Lisnard":{sk:"#e9bf9c",h:"short",hc:"#3e3129",tie:"#2f4a8a"},
+ "Francis Lalanne":{sk:"#f2ccac",h:"long",hc:"#5a4636",hat:1,b:"#6b5848",top:"#222"},
+ "Delphine Batho":{sk:"#f2ccaa",h:"bob",hc:"#2c211b",f:1,top:"#2a2f45"},
+ "Fabien Roussel":{sk:"#f4cfae",h:"short",hc:"#bcae98",tie:"#1d2440"},
+ "Anasse Kazib":{sk:"#cfa07a",h:"short",hc:"#1f1712",b:"#1f1712",top:"#3a3a3a"},
+ "Juan Branco":{sk:"#ebc29f",h:"curly",hc:"#2a1f18",stub:"#3a2d24",top:"#1d2440"}
+};
+const PHOTO={"Nathalie Arthaud": {"f": "portraits/nathalie-arthaud.png", "a": "Kokluts", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ANathalie_Arthaud_%28LO%29_19-05-2024_%28cropped%29.jpg"}, "Gabriel Attal": {"f": "portraits/gabriel-attal.png", "a": "Ismail Aissoub", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AGabriel_Attal_2025_%283x4_cropped%29.jpg"}, "Delphine Batho": {"f": "portraits/delphine-batho.png", "a": "DeuxSevres79", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ADelphine_Batho_%28cropped%29.png"}, "Xavier Bertrand": {"f": "portraits/xavier-bertrand.png", "a": "Claudio Centonze / European Union, 2025 / EC - Audiovisual Service", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AXavier_Bertrand_-_2025_%28cropped%29.jpg"}, "Juan Branco": {"f": "portraits/juan-branco.png", "a": "Lamiot", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AJuan_Branco_dec_2019_face_face_ex_Dir_DGSE_Alain_Juillet_CC_BY_SA.png"}, "Bernard Cazeneuve": {"f": "portraits/bernard-cazeneuve.png", "a": "Jérémy Barande", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File%3ABernard_Cazeneuve%2C_%2842399145362%29_%28cropped%29.jpg"}, "Nicolas Dupont-Aignan": {"f": "portraits/nicolas-dupont-aignan.png", "a": "Debout la France", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ANicolas_Dupont-Aignan%2C_homme_politique_fran%C3%A7ais.jpg"}, "Raphaël Glucksmann": {"f": "portraits/raphael-glucksmann.png", "a": "Port!mimi!able", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AGlucksmann_2026_cropped.jpg"}, "Anasse Kazib": {"f": "portraits/anasse-kazib.png", "a": "PabloMorao27", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AAnasse_Kazib%2C_d%C3%A9cembre_2021_%28cropped%29.jpg"}, "Francis Lalanne": {"f": "portraits/francis-lalanne.png", "a": "Thomas Bresson", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ALalanne_2021_%28cropped%29.jpg"}, "Marine Le Pen": {"f": "portraits/marine-le-pen.png", "a": "Vox España", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3AMarine_Le_Pen_2025_%28cropped%29.jpg"}, "David Lisnard": {"f": "portraits/david-lisnard.png", "a": "Grégor Sauvagère", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ADavid_Lisnard_en_2026_%28cropped%29.jpg"}, "Jean-Luc Mélenchon": {"f": "portraits/jean-luc-melenchon.png", "a": "jlm2017.fr", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AJean_Luc_M%C3%A9lenchon_en_mai_2026-_55261894422_%28cropped%29.jpg"}, "Édouard Philippe": {"f": "portraits/edouard-philippe.png", "a": "Jacques Paquier", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File%3A%C3%89douard_Philippe_2019_%28cropped%29.jpg"}, "Florian Philippot": {"f": "portraits/florian-philippot.png", "a": "Gauthier Bouchet", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File%3APhilippot-150912_%28cropped%29.JPG"}, "Bruno Retailleau": {"f": "portraits/bruno-retailleau.png", "a": "Thomas Bresson", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3A2025-03-24_19-25-29_BRetailleau-Belfort_%28cropped%29.jpg"}, "Teddy Riner": {"f": "portraits/teddy-riner.png", "a": "Georges Biard", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File%3ATeddy_Riner_JO_2012_%28cropped%29.jpg"}, "Fabien Roussel": {"f": "portraits/fabien-roussel.png", "a": "NakaraZn Zouhaïr NAKARA", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AFabien_Roussel_2022_%28cropped%29.jpg"}, "Dominique de Villepin": {"f": "portraits/dominique-de-villepin.png", "a": "Nicolas Richoffer", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ADominique_de_Villepin_2010.jpg"}, "Éric Zemmour": {"f": "portraits/eric-zemmour.png", "a": "Anh De France", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3APortrait_d%27%C3%89ric_Zemmour%2C_avril_2022_%28cropped%29.jpg"}};
+function avatar(name,size){const ph=PHOTO[name];return ph?`<img class="ph" src="${ph.f}" width="${size}" height="${size}" alt="${name}, portrait au crayon">`:avatarDrawn(name,size)}
+function credits(){
+  clearInterval(timer);scrollTo(0,0);
+  app.innerHTML=`<section style="display:grid;gap:14px"><h1>Crédits photos</h1><p class="lead" style="margin:0">Les portraits au crayon sont tirés de photos libres de Wikimedia Commons, détourées et retouchées pour le jeu. Merci à leurs auteurs.</p>
+  <ul class="cred">${Object.entries(PHOTO).map(([n,v])=>`<li><img src="${v.f}" width="44" height="44" alt=""><div><b>${n}</b><small>Photo : ${v.a||'auteur sur la page'} · ${v.l} · <a href="${v.u}" target="_blank" rel="noopener">voir l'original</a></small></div></li>`).join('')}</ul>
+  <p class="small" style="margin:0">Les portraits modifiés sont diffusés sous la même licence que la photo d'origine (CC BY-SA quand c'est le cas).</p>
+  <div class="row"><button class="alt" id="back2">Retour</button></div></section>`;
+  $('#back2').onclick=()=>soloMap();
+}
+function avatarDrawn(name,size){
+ const a=AV[name];if(!a)return'';const s=size||64,id='k'+Math.random().toString(36).slice(2,8);
+ const H={
+  short:`<path d="M19 48 Q18 13 50 13 Q82 13 81 48 Q76 29 50 28 Q24 29 19 48Z" fill="${a.hc}"/>`,
+  side:`<path d="M19 50 Q16 11 52 11 Q84 13 81 50 Q78 31 66 25 Q48 34 25 31 Q21 39 19 50Z" fill="${a.hc}"/>`,
+  recede:`<path d="M19 52 Q18 30 29 24 Q26 38 24 54Z M81 52 Q82 30 71 24 Q74 38 76 54Z" fill="${a.hc}"/>`,
+  bald:`<path d="M18 56 Q17 42 22 37 L25 56Z M82 56 Q83 42 78 37 L75 56Z" fill="${a.hc}"/>`,
+  swept:`<path d="M16 50 Q10 6 52 6 Q90 8 84 50 Q80 25 63 22 Q42 19 27 28 Q20 37 16 50Z" fill="${a.hc}"/>`,
+  curly:`<g fill="${a.hc}"><circle cx="24" cy="32" r="10"/><circle cx="34" cy="19" r="11"/><circle cx="50" cy="14" r="11"/><circle cx="66" cy="19" r="11"/><circle cx="76" cy="32" r="10"/></g>`,
+  none:''
+ };
+ const back=a.h==='long'?`<path d="M14 98 Q6 10 50 10 Q94 10 86 98 L76 98 Q82 40 64 30 Q46 38 26 34 Q20 60 24 98Z" fill="${a.hc}"/>`:a.h==='bob'?`<path d="M14 72 Q8 10 50 10 Q92 10 86 72 L76 72 Q80 38 63 30 Q46 38 26 34 Q21 52 24 72Z" fill="${a.hc}"/>`:'';
+ const fringe=a.h==='long'||a.h==='bob'?`<path d="M20 46 Q22 16 50 15 Q78 16 80 46 Q70 30 52 31 Q34 30 20 46Z" fill="${a.hc}"/>`:H[a.h];
+ const shine=a.h!=='none'&&a.h!=='bald'&&a.h!=='recede'?`<path d="M34 20 Q44 15 56 17" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/>`:a.h==='none'||a.h==='bald'?`<ellipse cx="40" cy="22" rx="8" ry="4" fill="#fff" opacity=".28"/>`:'';
+ const eye=(x)=>`<ellipse cx="${x}" cy="51" rx="4.6" ry="5.8" fill="#1b1d2a"/><circle cx="${x+1.6}" cy="48.6" r="1.9" fill="#fff"/><circle cx="${x-1.6}" cy="53.4" r=".9" fill="#fff"/>`;
+ const glasses=a.g==='round'?`<g fill="#ffffff22" stroke="#1b1d2a" stroke-width="2.2"><circle cx="38" cy="51" r="9"/><circle cx="62" cy="51" r="9"/><path d="M47 50 h6"/></g>`:a.g==='rect'?`<g fill="#ffffff22" stroke="#1b1d2a" stroke-width="2.2"><rect x="28" y="44" width="19" height="14" rx="4"/><rect x="53" y="44" width="19" height="14" rx="4"/><path d="M47 49 h6"/></g>`:'';
+ const beard=a.b?`<path d="M22 56 Q24 84 50 84 Q76 84 78 56 Q70 74 50 74 Q30 74 22 56Z" fill="${a.b}"/>`:a.stub?`<path d="M24 60 Q27 81 50 81 Q73 81 76 60 Q68 74 50 74 Q32 74 24 60Z" fill="${a.stub}" opacity=".35"/>`:'';
+ const body=a.f||(a.top&&!a.tie)?`<path d="M22 100 Q24 82 50 80 Q76 82 78 100Z" fill="${a.top||'#2a2f45'}"/>`:`<path d="M22 100 Q24 82 50 80 Q76 82 78 100Z" fill="#1f2a5c"/><path d="M43 81 L50 93 L57 81Z" fill="#fff"/><path d="M48 84 L52 84 L53 96 L50 99 L47 96Z" fill="${a.tie}"/>`;
+ const hat=a.hat?`<path d="M12 28 Q50 18 88 28 L86 33 Q50 24 14 33Z" fill="#1a1a1a"/><path d="M28 28 Q28 4 50 4 Q72 4 72 28Z" fill="#1a1a1a"/><rect x="28" y="22" width="44" height="5" fill="#5a5a5a"/>`:'';
+ const brow=['#ecd38f','#ececec','#d2d2d2','#a3a3a3'].includes(a.hc)?'#9a8466':'#3a2d24';
+ return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" role="img" aria-label="Portrait dessiné de ${name}" style="flex:none;display:block">
+ <defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath><radialGradient id="${id}g" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="50" cy="50" r="50" fill="#e3e9ff"/>
+ <g clip-path="url(#${id})">${body}${back}
+ <circle cx="19" cy="54" r="5" fill="${a.sk}"/><circle cx="81" cy="54" r="5" fill="${a.sk}"/>
+ <circle cx="50" cy="48" r="31" fill="${a.sk}"/><circle cx="50" cy="48" r="31" fill="url(#${id}g)"/>
+ ${fringe}${shine}${hat}
+ <path d="M32 41 q5 -3 10 0 M58 41 q5 -3 10 0" stroke="${brow}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+ ${eye(38)}${eye(62)}
+ <ellipse cx="31" cy="61" rx="5.5" ry="3.2" fill="#ff8fa3" opacity=".45"/><ellipse cx="69" cy="61" rx="5.5" ry="3.2" fill="#ff8fa3" opacity=".45"/>
+ ${beard}
+ <path d="M45 64 Q50 69 55 64" stroke="${a.f?'#c0505e':'#8c4a3c'}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+ ${glasses}</g></svg>`;
+}
+
+/* ================= MODE SOLO : la route du 55 ================= */
+const QR=[
+["Quelle est la devise de la République française ?",["Liberté, Égalité, Fraternité","Travail, Famille, Patrie","Un pour tous, tous pour un","Métro, boulot, dodo"],0,"Liberté, Égalité, Fraternité. « Travail, Famille, Patrie » était la devise du régime de Vichy."],
+["Qui a écrit La Marseillaise, en 1792 ?",["Victor Hugo","Rouget de Lisle","Napoléon Bonaparte","Johnny Hallyday"],1,"Claude Joseph Rouget de Lisle l'écrit à Strasbourg en 1792. Elle devient l'hymne national en 1795."],
+["Quel jour est la fête nationale ?",["Le 1er mai","Le 8 mai","Le 14 juillet","Le 1er avril, évidemment"],2,"Le 14 juillet, fête nationale depuis une loi de 1880, en souvenir de la prise de la Bastille (1789) et de la fête de la Fédération (1790)."],
+["Combien y a-t-il de députés à l'Assemblée nationale ?",["348","577","925","Assez pour remplir l'hémicycle"],1,"577 députés, élus pour 5 ans. Le Sénat compte 348 sénateurs, élus pour 6 ans."],
+["Où siège le Sénat ?",["Au palais Bourbon","Au palais du Luxembourg","À l'hôtel de Matignon","Au château de Versailles"],1,"Au palais du Luxembourg. Le palais Bourbon accueille l'Assemblée nationale, et Matignon le Premier ministre."],
+["En quelle année les femmes obtiennent-elles le droit de vote en France ?",["1848","1918","1944","1968"],2,"Par une ordonnance de 1944. Elles votent pour la première fois aux municipales d'avril 1945."],
+["Depuis quand vote-t-on à 18 ans en France ?",["1945","1958","1974","1981"],2,"Depuis 1974 : c'est une des premières réformes de Valéry Giscard d'Estaing. Avant, il fallait avoir 21 ans."],
+["Quel article de la Constitution permet de faire adopter un texte sans vote des députés ?",["L'article 16","L'article 49.3","L'article 89","L'article 0,5"],1,"Le 49.3 : le gouvernement engage sa responsabilité, et le texte est adopté sauf si une motion de censure est votée."],
+["En quelle année la peine de mort est-elle abolie en France ?",["1958","1968","1981","2000"],2,"En 1981, défendue par le garde des Sceaux Robert Badinter."]
+];
+const MINI=[
+["Florian Philippot","Florian Philippot a quitté le Front national en 2017 pour fonder quel parti ?",["Les Patriotes","Reconquête","Debout la France","Horizons"],0,"Les Patriotes, fondé en 2017. Il est candidat déclaré pour 2027."],
+["David Lisnard","David Lisnard, candidat déclaré, est maire d'une ville célèbre pour son festival de cinéma. Laquelle ?",["Nice","Cannes","Antibes","Saint-Tropez"],1,"Cannes, dont il est maire depuis 2014."],
+["Francis Lalanne","Francis Lalanne, candidat déclaré, est d'abord chanteur. Quel est son plus grand tube, numéro 1 du Top 50 en 1987 ?",["Les Lacs du Connemara","Femme libérée","On se retrouvera","Ella, elle l'a"],2,"« On se retrouvera ». Les autres sont de Michel Sardou, Cookie Dingler et France Gall."],
+["Delphine Batho","Delphine Batho, candidate écologiste, a été ministre sous François Hollande. De quel ministère ?",["La Culture","L'Écologie","Les Armées","Les Sports"],1,"Ministre de l'Écologie de 2012 à 2013. Elle préside Génération écologie."],
+["Fabien Roussel","Quel trio Fabien Roussel, chef du Parti communiste, a-t-il présenté en 2022 comme « la gastronomie française » ?",["Baguette, béret, saucisson","Un bon vin, une bonne viande, un bon fromage","Croissant, café, journal","Crêpes, cidre, galettes"],1,"« Un bon vin, une bonne viande, un bon fromage » : une phrase de janvier 2022 qui a beaucoup fait parler."],
+["Anasse Kazib","Anasse Kazib, candidat de Révolution permanente, exerce quel métier ?",["Boulanger","Professeur","Aiguilleur à la SNCF","Infirmier"],2,"Cheminot et syndicaliste SUD-Rail. En 2022, il n'avait pas obtenu ses 500 parrainages."],
+["Juan Branco","Juan Branco, candidat déclaré, a publié en 2019 « Crépuscule » sur les coulisses du pouvoir. Quel est son métier ?",["Avocat","Chef cuisinier","Pilote de ligne","Footballeur"],0,"Avocat, connu notamment pour avoir défendu des figures des Gilets jaunes."]
+];
+const CROSS=[
+["Du plus grand au plus petit",[["Victor Wembanyama","plus de 2,20 m"],["Teddy Riner","2,04 m"],["Charles de Gaulle","plus de 1,90 m"],["Kylian Mbappé","environ 1,78 m"]],"Tailles approximatives selon la presse : seul l'ordre compte !"],
+["Du plus âgé au plus jeune",[["Jean-Luc Mélenchon","né en 1951"],["Zinedine Zidane","né en 1972"],["Gabriel Attal","né le 16 mars 1989"],["Teddy Riner","né le 7 avril 1989"]],"Le piège : Gabriel Attal et Teddy Riner sont nés à trois semaines d'écart."],
+["Dans l'ordre chronologique",[["Droit de vote des femmes","1944"],["Naissance de la Ve République","1958"],["Premier pas sur la Lune","1969"],["Droit de vote à 18 ans","1974"]],""],
+["Dans l'ordre chronologique",[["Abolition de la peine de mort","1981"],["La France championne du monde de football","1998"],["Référendum sur le quinquennat","2000"],["Élection d'Emmanuel Macron","2017"]],""],
+["Du plus grand nombre de membres au plus petit",[["Assemblée nationale","577 députés"],["Sénat","348 sénateurs"],["Députés européens élus en France","81"],["Conseil constitutionnel","9 membres nommés"]],""]
+];
+const ALLC=CAND.length+MINI.length;
+const mkQcm=q=>({t:'qcm',q:q[0],o:shuffle(q[1].map((t,i)=>({t,c:i===q[2]}))),e:q[3]});
+const mkMini=m=>({t:'qcm',q:m[1],o:shuffle(m[2].map((t,i)=>({t,c:i===m[3]}))),e:m[4],card:m[0],bonus:1});
+const mkWho=(p,pool,card)=>({t:'who',c:p.c,o:shuffle([p,...shuffle(pool.filter(x=>x!==p)).slice(0,3)]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`,card:card?p.n:null});
+const mkOrd=(r,people)=>{const pool=shuffle(people.filter(p=>r.k(p)!=null)),items=[],seen=new Set();for(const p of pool){const v=r.k(p);if(!seen.has(v)){seen.add(v);items.push(p)}if(items.length===4)break}
+  const sorted=items.slice().sort((a,b)=>(r.k(a)<r.k(b)?-1:1)*(r.asc?1:-1));return{t:'order',q:r.q,items:shuffle(items).map(p=>({t:p.n,l:r.lab(p)})),sol:sorted.map(p=>p.n)}};
+const mkCross=c=>({t:'order',q:c[0],items:shuffle(c[1].map(([t,l])=>({t,l}))),sol:c[1].map(x=>x[0]),note:c[2]});
+const withBonus=(steps,names)=>{const out=steps.slice();names.forEach(nm=>{const m=MINI.find(x=>x[0]===nm);out.splice(1+Math.floor(Math.random()*out.length),0,mkMini(m))});return out};
+const LV=[
+ {t:"Électeur",th:"La République : symboles et institutions",n:6,b:()=>withBonus(shuffle(QR.slice(0,5)).map(mkQcm),["Florian Philippot"])},
+ {t:"Conseiller municipal",th:"La République : les grandes dates",n:5,b:()=>withBonus(shuffle(QR.slice(5)).map(mkQcm),["David Lisnard"])},
+ {t:"Maire",th:"L'élection présidentielle : les bases",n:5,b:()=>shuffle(QP.slice(0,5)).map(mkQcm)},
+ {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:6,b:()=>withBonus(shuffle(QP.slice(5)).map(mkQcm),["Francis Lalanne"])},
+ {t:"Député",th:"Les présidents : qui suis-je ?",n:5,b:()=>withBonus(shuffle(PRES).slice(0,4).map(p=>mkWho(p,PRES)),["Delphine Batho"])},
+ {t:"Sénateur",th:"Les présidents : les classements",n:4,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle(PRES).slice(0,2).map(p=>mkWho(p,PRES))]},
+ {t:"Ministre",th:"Les candidats 2027 : première vague",n:8,b:()=>withBonus(CAND.slice(0,7).map(p=>mkWho(p,CAND,1)),["Fabien Roussel"])},
+ {t:"Premier ministre",th:"Les candidats 2027 : seconde vague",n:6,b:()=>shuffle(CAND.slice(7)).map(p=>mkWho(p,CAND,1))},
+ {t:"Candidat",th:"Spécial 2027 : le quiz",n:6,b:()=>withBonus(shuffle(QC).slice(0,5).map(mkQcm),["Anasse Kazib"])},
+ {t:"Président",th:"Le grand mélange : classements croisés",n:6,b:()=>withBonus(shuffle(CROSS).map(mkCross),["Juan Branco"])}
+];
+const NL=LV.length;
+const TOTAL=LV.reduce((a,l)=>a+l.n,0);
+let solo={lvl:0,name:'',cards:[]};
+try{solo=Object.assign(solo,JSON.parse(localStorage.getItem('d55-solo')||'{}'))}catch(e){}
+if(!solo.v){solo.lvl=Math.min((solo.lvl||0)*2,10);solo.v=2;try{localStorage.setItem('d55-solo',JSON.stringify(solo))}catch(e){}}
+function saveSolo(){try{localStorage.setItem('d55-solo',JSON.stringify(solo))}catch(e){}}
+const need=n=>Math.ceil(n*.6);
+const heart=on=>`<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5C3 14.5 1 10 1 7A5.5 5.5 0 0 1 12 4.6 5.5 5.5 0 0 1 23 7c0 3-2 7.5-11 13.5Z" fill="${on?'#ff3b4e':'#26357e'}" stroke="${on?'#fff':'#3a4fb8'}" stroke-width="1.6"/></svg>`;
+const hearts=()=>`<span class="hearts" aria-label="${st.lives} vie${st.lives>1?'s':''} restante${st.lives>1?'s':''}">${[0,1,2].map(i=>heart(i<st.lives)).join('')}</span>`;
+function soloHead(label){const L=LV[st.lvl],n=st.qs.length,before=LV.slice(0,st.lvl).reduce((a,l)=>a+l.n,0);
+  return`<div class="top"><span><span class="tag">Niveau ${st.lvl+1} · ${L.t}</span> ${st.qs[st.i].bonus?'<span class="tag" style="background:var(--ok)">Carte bonus</span>':label}</span>${hearts()}</div>
+  <div class="top" style="margin-bottom:4px"><span class="small" style="margin:0">Route du 55 : étape ${before+st.i+1} sur ${TOTAL}</span><span class="num" id="sc">Étape ${st.i+1} / ${n}</span></div>
+  <div class="dots">${st.qs.map((q,i)=>`<i class="${i<st.i?(st.res[i]?'ok':'ko'):i===st.i?'now':''}"></i>`).join('')}</div>`}
+const lockSvg=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`;
+const flagSvg=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="2" height="19" fill="#5a3a00"/><rect x="6" y="4" width="5" height="10" fill="#1d3aa8"/><rect x="11" y="4" width="5" height="10" fill="#fff"/><rect x="16" y="4" width="5" height="10" fill="#e5283a"/></svg>`;
+function soloMap(){
+  clearInterval(timer);scrollTo(0,0);
+  const done=Math.min(solo.lvl,NL),cur=Math.min(done,NL-1),L=LV[cur],fin=done>=NL;
+  const nodes=LV.map((l,i)=>i<done?`<button class="node done" data-re="${i}" aria-label="Rejouer le niveau ${i+1} : ${l.t}">${i+1}</button>`:i===done?`<span class="node cur" aria-label="Niveau ${i+1}, à jouer">${i+1}</span>`:`<span class="node" aria-label="Niveau ${i+1}, verrouillé">${lockSvg}</span>`);
+  const path=nodes.map((n,i)=>n+`<i class="lk${i<done?' on':''}"></i>`).join('')+`<span class="node goal${fin?'':' lockd'}" aria-label="L'Élysée">${flagSvg}</span>`;
+  app.innerHTML=`<section style="display:grid;gap:22px">
+  <div class="row" style="justify-content:space-between"><h1>La route du 55</h1><span class="pill">${solo.cards.length} / ${ALLC} cartes</span></div>
+  ${solo.name?'':`<label style="display:grid;gap:6px" for="pname">Ton nom de candidat, pour le titre final<input type="text" id="pname" maxlength="30" placeholder="Par exemple : Camille"></label>`}
+  <div class="panel">
+    <span class="pill">${fin?'Bienvenue au 55 !':L.th}</span>
+    <div class="path">${path}</div>
+    <h2 style="font-size:clamp(26px,5vw,36px)">${fin?'Président·e du jeu':`Niveau ${cur+1} : ${L.t}`}</h2>
+    <p style="margin:0">${fin?'Tu as franchi les 10 niveaux. Touche un niveau doré pour le rejouer.':`${L.n} étapes · 3 vies · touche un niveau doré pour le rejouer`}</p>
+    ${fin?'':`<div class="dots" style="justify-content:center;margin:0">${Array.from({length:L.n},()=>'<i></i>').join('')}</div>`}
+    <button class="play" id="${fin?'cert':'play'}">${fin?'Mon titre':'Jouer'}</button>
+  </div>
+  <h2 style="font-size:28px">Mes cartes candidats</h2>
+  <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],'Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no"><b>?</b><small>À gagner</small></div>`).join('')}</div>
+  <p class="small" style="margin:0">Personnalités annoncées selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel. Ta progression reste sur cet appareil.</p>
+  <div class="row"><button class="alt" id="back">Retour à l'accueil</button><button class="alt" id="reset">Recommencer la route</button><button class="alt" id="cred">Crédits photos</button></div></section>`;
+  $('#cred').onclick=credits;
+  const nm=()=>{const i=$('#pname');if(i&&i.value.trim()){solo.name=i.value.trim();saveSolo()}};
+  if($('#play'))$('#play').onclick=()=>{nm();playLevel(cur)};
+  app.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{nm();playLevel(+b.dataset.re)});
+  if($('#cert'))$('#cert').onclick=cert;
+  $('#back').onclick=home;
+  $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){solo={lvl:0,name:'',cards:[]};saveSolo();soloMap()}else{b.dataset.c=1;b.textContent='Confirmer : tout effacer'}};
+}
+function playLevel(i){st={mode:'solo',lvl:i,qs:LV[i].b(),i:0,score:0,ok:0,res:[],lives:3};scrollTo(0,0);ask()}
+function levelEnd(){
+  const L=LV[st.lvl],n=st.qs.length,pass=st.lives>0;
+  if(pass&&st.lvl===solo.lvl){solo.lvl++;saveSolo()}
+  if(pass&&st.lvl===NL-1)return cert();
+  scrollTo(0,0);
+  app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">Niveau ${st.lvl+1} · ${L.t}</p>
+  <div class="big num">${st.ok}/${n}</div><div style="margin:4px 0 8px">${hearts()}</div><div class="grade">${pass?(st.lvl<NL-1?`Promu : ${LV[st.lvl+1].t} !`:''):'Recalé !'}</div>
+  <p>${pass?'Bien joué, la route du 55 continue.':'Plus de vies ! Les cartes gagnées sont gardées : retente ta chance.'}</p>
+  <div class="row"><button id="go">${pass?'Niveau suivant':'Retenter le niveau'}</button><button class="alt" id="map">Voir la route</button></div></div>
+  <svg viewBox="0 0 400 120" role="img" aria-label="Progression sur la route du 55"><rect x="10" y="56" width="380" height="8" rx="4" fill="var(--line)"/>${LV.map((l,k)=>`<circle cx="${22+k*36}" cy="60" r="14" fill="${k<solo.lvl?'#1f8a4c':k===st.lvl?'#e5283a':'#c9cde0'}"/><text x="${22+k*36}" y="65" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="13" fill="#fff">${k+1}</text>`).join('')}<rect x="356" y="38" width="40" height="44" rx="8" fill="#1b2a8a"/><text x="376" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="16" fill="#fff">55</text></svg></section>`;
+  $('#go').onclick=()=>playLevel(pass?Math.min(st.lvl+1,NL-1):st.lvl);$('#map').onclick=soloMap;
+}
+/* Jingle : les 10 premières notes de La Marseillaise (Rouget de Lisle, 1792, domaine public), joué en cuivres synthétiques. */
+function jingle(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    const ac=jingle.ac||(jingle.ac=new C());ac.resume&&ac.resume();
+    const D4=293.66,G4=392,A4=440,B4=493.88,D5=587.33,q=.36;
+    const mel=[[D4,.75],[D4,.25],[D4,1],[G4,1],[G4,1],[A4,1],[A4,1],[D5,2],[B4,.75],[G4,2.5]];
+    const out=ac.createGain();out.gain.value=.22;out.connect(ac.destination);
+    let t=ac.currentTime+.08;
+    for(const[f,d]of mel){
+      const len=d*q,o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
+      o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f*1.003;
+      lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.linearRampToValueAtTime(2600,t+.05);lp.frequency.linearRampToValueAtTime(1500,t+len);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.03);g.gain.setValueAtTime(.85,t+Math.max(.04,len-.06));g.gain.linearRampToValueAtTime(0,t+len-.01);
+      o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(out);
+      o.start(t);o2.start(t);o.stop(t+len);o2.stop(t+len);t+=len;
+    }
+  }catch(e){}
+}
+function cert(){
+  clearInterval(timer);scrollTo(0,0);jingle();
+  const name=solo.name||'Candidat mystère';
+  const txt=`J'ai pris la route du 55 jusqu'au bout : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À ton tour ! ${location.href.split('#')[0]}`;
+  app.innerHTML=`<section style="display:grid;gap:18px"><div class="cert"><p style="margin:0;font-weight:600">Bienvenue au 55, rue du Faubourg-Saint-Honoré</p>
+  <h1 style="margin-top:12px">Président·e du jeu</h1><div class="who" id="cn"></div>
+  <p style="margin:0">a franchi les 10 niveaux, d'électeur à président, et rencontré ${solo.cards.length} candidats sur ${ALLC}.</p></div>
+  <div class="share" id="sh"></div>
+  <div class="row"><button id="cp">Copier pour mes amis</button><button class="alt" id="jg">♪ Rejouer l'hymne</button><button class="alt" id="map">Voir ma route et mes cartes</button></div><p class="small" id="cpmsg" style="margin:0"></p></section>`;
+  $('#cn').textContent=name;$('#sh').textContent=txt;
+  $('#map').onclick=soloMap;$('#jg').onclick=jingle;
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionne le texte ci-dessus.'}};
+}
+$('#nav').onclick=vote;
+const route=()=>location.hash==='#voter'?vote():home();
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
