@@ -1208,7 +1208,8 @@ function drawTitle(x,W,H,name,ask){
   x.textAlign='center';
   x.fillStyle='#14206b';rr(x,90,1400,W-180,250,40);x.fill();x.strokeStyle='#f5c542';x.lineWidth=8;x.stroke();
   if(ask){x.fillStyle='#f5c542';x.font="72px 'Lilita One', Archivo, sans-serif";x.fillText('Qui sera le président',W/2,1495);x.fillText('ou la présidente du jeu ?',W/2,1590)}
-  else{x.fillStyle='#f5c542';x.font="78px 'Lilita One', Archivo, sans-serif";x.fillText('Président·e du jeu',W/2,1490);
+  else{x.save();x.font="110px 'Lilita One', Archivo, sans-serif";x.lineJoin='round';x.lineWidth=18;x.strokeStyle='#14206b';x.strokeText('Arrivé·e au 55 !',W/2,190);x.fillStyle='#f5c542';x.fillText('Arrivé·e au 55 !',W/2,190);x.restore();
+  x.textAlign='center';x.fillStyle='#f5c542';x.font="78px 'Lilita One', Archivo, sans-serif";x.fillText('Président·e du jeu',W/2,1490);
   let z=96;do{x.font=`${z}px 'Lilita One', Archivo, sans-serif`}while(x.measureText(name).width>W-260&&(z-=4)>36);x.fillStyle='#fff';x.fillText(name,W/2,1600)}
   x.fillStyle='rgba(6,13,51,.82)';x.fillRect(0,H-210,W,210);['#1f3fbf','#ffffff','#e0283a'].forEach((f,k)=>{x.fillStyle=f;x.fillRect(k*W/3,H-210,W/3+1,10)});
   x.fillStyle='#fff';x.font="700 44px Nunito, Inter, sans-serif";x.fillText('Bienvenue au 55, rue du Faubourg-Saint-Honoré',W/2,H-130);
