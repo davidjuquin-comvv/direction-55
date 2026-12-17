@@ -1251,12 +1251,21 @@ async function presVideo(before,mkAfter,txt){
   await new Promise(res=>{const f=()=>{const t=(performance.now()-s0)/1000;drawMorphFrame(x,W,H,Math.min(t,DUR),before,after,conf);
     b.textContent=`🎬 Création de la vidéo… ${Math.max(0,Math.ceil(DUR-t))} s`;t<DUR?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
   rec.stop();await done;tracks.forEach(t=>t.stop());if(ac)ac.close().catch(()=>{});
-  b.textContent=lab;b.disabled=false;
+  b.textContent='🎬 Refaire la vidéo';b.disabled=false;
   const ext=mime.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(parts,{type:mime.split(';')[0]}),file=new File([blob],'president-direction-55.'+ext,{type:blob.type});
-  presVideo.last=blob;
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt});msg.textContent='';return}catch(e){if(e&&e.name==='AbortError')return}}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();
-  msg.textContent=ext==='mp4'?'Vidéo enregistrée dans vos téléchargements : publiez-la en story !':'Vidéo enregistrée (format WebM) dans vos téléchargements.';
+  presVideo.last=blob;if(presVideo.url)URL.revokeObjectURL(presVideo.url);const u=presVideo.url=URL.createObjectURL(blob);
+  /* Aperçu + envoi en un second toucher : iPhone (Safari) n'ouvre le partage que juste après un geste de l'utilisateur. */
+  let box=$('#vbox');if(!box){box=document.createElement('div');box.id='vbox';$('#pact').before(box)}
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  box.innerHTML=`<div style="display:grid;gap:10px;justify-items:center;padding:12px;border:2px solid #f5c542;border-radius:18px;background:#0b1650">
+    <b>🎬 Votre vidéo est prête !</b>
+    <video src="${u}" controls playsinline style="width:min(260px,70vw);border-radius:14px;background:#000"></video>
+    <div class="row" style="justify-content:center">${canShare?'<button class="play" id="vsend">📤 Envoyer ma vidéo</button>':''}<button class="${canShare?'alt':'play'}" id="vsave">💾 Enregistrer la vidéo</button></div>
+    <p class="small" style="margin:0">${canShare?'Sur iPhone : « Envoyer ma vidéo » puis « Enregistrer la vidéo » pour la garder dans Photos, ou choisissez WhatsApp, Instagram…':'La vidéo sera enregistrée dans vos téléchargements.'}</p></div>`;
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  if($('#vsend'))$('#vsend').onclick=async()=>{try{await navigator.share({files:[file],text:txt});msg.textContent=''}catch(e){if(!(e&&e.name==='AbortError'))msg.textContent='Partage impossible : utilisez « Enregistrer la vidéo ».'}};
+  $('#vsave').onclick=()=>{const a=document.createElement('a');a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();
+    msg.textContent=/iPhone|iPad/.test(navigator.userAgent)?'Vidéo enregistrée dans l\'app Fichiers (dossier Téléchargements).':ext==='mp4'?'Vidéo enregistrée dans vos téléchargements : publiez-la en story !':'Vidéo enregistrée (format WebM) dans vos téléchargements.'};
 }
 /* Écran : choisir sa photo, voir la transformation, partager */
 function presPortrait(){
