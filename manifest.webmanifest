@@ -1,18 +1,38 @@
 {
+  "id": "/",
   "name": "Direction 55 · le quiz de la présidentielle",
   "short_name": "Direction 55",
   "description": "Le quiz pour aller jusqu'à l'Élysée : présidents, candidats 2027, défi du jour et parties entre amis.",
   "lang": "fr",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#070f3a",
   "theme_color": "#08124a",
-  "categories": ["games", "education", "trivia"],
+  "categories": [
+    "games",
+    "education",
+    "trivia"
+  ],
   "icons": [
-    {"src": "logo/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "logo/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "logo/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "logo/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
