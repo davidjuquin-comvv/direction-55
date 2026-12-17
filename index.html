@@ -373,7 +373,7 @@ var SITE=/(^|\.)direction55\.fr$/.test(location.hostname)?'https://direction55.f
 /* ---------- Données : présidents (naissance, lieu, élection, mois à l'Élysée) ---------- */
 const PRES=[
  {n:"Charles de Gaulle",b:"1890-11-22",l:"Lille",y:1958,age:68,mo:123,c:["Naissance : 22 novembre 1890, à Lille","Auteur de l'appel du 18 juin 1940","Fondateur de la Ve République"],e:"Charles de Gaulle, premier président de la Ve République (1959-1969)."},
- {n:"Georges Pompidou",b:"1911-07-05",l:"Montboudif",y:1969,age:57,mo:57,c:["Naissance : 5 juillet 1911, à Montboudif, dans le Cantal","Ancien professeur de lettres, puis banquier","Seul président de la Ve mort en fonctions"],e:"Georges Pompidou, élu en 1969, mort à l'Élysée le 2 avril 1974."},
+ {n:"Georges Pompidou",b:"1911-07-05",l:"Montboudif",y:1969,age:57,mo:57,c:["Naissance : 5 juillet 1911, à Montboudif, dans le Cantal","Ancien professeur de lettres, puis banquier","Seul président de la Ve mort en fonctions"],e:"Georges Pompidou, élu en 1969, mort en fonctions le 2 avril 1974, dans son appartement parisien du quai de Béthune."},
  {n:"Valéry Giscard d'Estaing",b:"1926-02-02",l:"Coblence",y:1974,age:48,mo:84,c:["Naissance : 2 février 1926, à Coblence, en Allemagne","Ministre des Finances sous de Gaulle et sous Pompidou","Élu en 1974 à 48 ans"],e:"Valéry Giscard d'Estaing, président de 1974 à 1981."},
  {n:"François Mitterrand",b:"1916-10-26",l:"Jarnac",y:1981,age:64,mo:168,c:["Naissance : 26 octobre 1916, à Jarnac, en Charente","Battu en 1965 puis en 1974","Élu à sa troisième tentative, en 1981"],e:"François Mitterrand, deux septennats : 14 ans à l'Élysée, un record."},
  {n:"Jacques Chirac",b:"1932-11-29",l:"Paris",y:1995,age:62,mo:144,c:["Naissance : 29 novembre 1932, à Paris","Maire de Paris de 1977 à 1995","Élu en 1995, réélu en 2002"],e:"Jacques Chirac : un septennat puis le premier quinquennat."},
@@ -394,7 +394,7 @@ const CAND=[
  {n:"Nathalie Arthaud",f:1,b:"1970-02-23",c:["Naissance : 23 février 1970, à Peyrins, dans la Drôme","Enseigne l'économie et la gestion dans un lycée","Porte-parole de Lutte ouvrière, en lice en 2012, 2017 et 2022"]},
  {n:"Édouard Philippe",b:"1970-11-28",c:["Naissance : 28 novembre 1970, à Rouen","Maire du Havre","Premier ministre de 2017 à 2020"]},
  {n:"Raphaël Glucksmann",b:"1979-10-15",c:["Naissance : 15 octobre 1979, à Boulogne-Billancourt","Son père était le philosophe André Glucksmann","Cofondateur de Place publique, député européen"]},
- {n:"Teddy Riner",b:"1989-04-07",c:["Naissance : 7 avril 1989, à Pointe-à-Pitre, en Guadeloupe","Onze fois champion du monde, cinq fois champion olympique","Candidature surprise, annoncée en novembre 2026, « ni de droite ni de gauche »"]},
+ {n:"Teddy Riner",b:"1989-04-07",c:["Naissance : 7 avril 1989, aux Abymes, en Guadeloupe","Onze fois champion du monde, cinq fois champion olympique","Candidature surprise, annoncée en novembre 2026, « ni de droite ni de gauche »"]},
  {n:"Gabriel Attal",b:"1989-03-16",c:["Naissance : 16 mars 1989, à Clamart","Ministre de l'Éducation nationale en 2023","Plus jeune Premier ministre de la Ve République, en 2024"]}
 ];
 /* ---------- QCM : [question, options, index bonne réponse, anecdote] ---------- */
@@ -668,7 +668,7 @@ const MINI=[
 ["Francis Lalanne","Francis Lalanne, candidat déclaré, est d'abord chanteur. Quelle est sa chanson la plus célèbre, sortie en 1979 ?",["Les Lacs du Connemara","Femme libérée","On se retrouvera","Ella, elle l'a"],2,"« On se retrouvera ». Les autres sont de Michel Sardou, Cookie Dingler et France Gall."],
 ["Delphine Batho","Delphine Batho, candidate écologiste, a été ministre sous François Hollande. De quel ministère ?",["La Culture","L'Écologie","Les Armées","Les Sports"],1,"Ministre de l'Écologie de 2012 à 2013, dans le gouvernement de Jean-Marc Ayrault."],
 ["Fabien Roussel","Quel trio Fabien Roussel, chef du Parti communiste, a-t-il présenté en 2022 comme « la gastronomie française » ?",["Baguette, béret, saucisson","Un bon vin, une bonne viande, un bon fromage","Croissant, café, journal","Crêpes, cidre, galettes"],1,"« Un bon vin, une bonne viande, un bon fromage » : une phrase de janvier 2022 qui a beaucoup fait parler."],
-["Anasse Kazib","Anasse Kazib, candidat de Révolution permanente, exerce quel métier ?",["Boulanger","Professeur","Aiguilleur à la SNCF","Infirmier"],2,"Cheminot et syndicaliste SUD-Rail. En 2022, il n'avait pas obtenu ses 500 parrainages."],
+["Anasse Kazib","Anasse Kazib, candidat de Révolution permanente, exerce quel métier ?",["Boulanger","Professeur","Cheminot à la SNCF","Infirmier"],2,"Cheminot à la SNCF dans le secteur de Paris-Nord, et syndicaliste SUD-Rail. En 2022, il n'avait pas obtenu ses 500 parrainages."],
 ["Juan Branco","Juan Branco, candidat déclaré, a publié en 2019 « Crépuscule » sur les coulisses du pouvoir. Quel est son métier ?",["Avocat","Chef cuisinier","Pilote de ligne","Footballeur"],0,"Avocat, connu notamment pour avoir défendu des figures des Gilets jaunes."]
 ];
 const CROSS=[
@@ -742,7 +742,7 @@ const QPRES=[
 ["Quel parti Jacques Chirac fonde-t-il en 1976 ?",["L'UDF","Le RPR","L'UMP","Les Républicains"],1,"Le Rassemblement pour la République (RPR). L'UMP lui succède en 2002, puis Les Républicains en 2015."]
 ];
 const QC2=[
-["Quelle est la date du premier tour de la présidentielle 2027 ?",["Le 11 avril 2027","Le 18 avril 2027","Le 2 mai 2027","Le 14 juillet 2027"],1,"Le dimanche 18 avril 2027. Le second tour est prévu le 2 mai."],
+["Quelle est la date du premier tour de la présidentielle 2027 ?",["Le 11 avril 2027","Le 18 avril 2027","Le 2 mai 2027","Le 14 juillet 2027"],1,"Le dimanche 18 avril 2027. Le second tour est prévu le 2 mai. Ces dates, annoncées par le gouvernement, seront officialisées par le décret de convocation des électeurs, début 2027."],
 ["Emmanuel Macron peut-il se représenter en 2027 ?",["Oui","Non","Seulement avec 1 000 parrainages","Seulement par référendum"],1,"Non : il a déjà fait deux mandats consécutifs, le maximum autorisé depuis 2008."],
 ["Quel parti Raphaël Glucksmann a-t-il cofondé ?",["Place publique","Génération écologie","Horizons","Reconquête"],0,"Place publique, en 2018. Il a mené la liste PS-Place publique aux européennes de 2019 et de 2024."],
 ["Quel parti Nicolas Dupont-Aignan préside-t-il ?",["Les Patriotes","Debout la France","Lutte ouvrière","Horizons"],1,"Debout la France, qu'il a lancé en 1999 sous le nom de Debout la République, devenu un parti à part entière en 2008."],
@@ -991,7 +991,7 @@ const QNEW1=[
 ["Comment s'appelle le chien adopté à la SPA par Emmanuel Macron en 2017 ?",["Rex","Nemo","Médor","Filou"],1,"Nemo, un croisé labrador-griffon adopté à la SPA en 2017."],
 ["Que commémore-t-on le 11 novembre ?",["La fin de la Seconde Guerre mondiale","L'armistice de 1918","La prise de la Bastille","La naissance de la Ve République"],1,"L'armistice du 11 novembre 1918, qui met fin aux combats de la Première Guerre mondiale."],
 ["Que commémore-t-on le 8 mai ?",["L'armistice de 1918","La victoire de 1945","Le débarquement en Normandie","La Libération de Paris"],1,"La victoire des Alliés sur l'Allemagne nazie, le 8 mai 1945."],
-["Quel monument parisien accueille les tombes de grandes personnalités de la Nation ?",["Les Invalides","Le Panthéon","L'Arc de triomphe","Le Sacré-Cœur"],1,"Le Panthéon : « Aux grands hommes la patrie reconnaissante ». Simone Veil et Joséphine Baker y reposent, entre autres."],
+["Quel monument parisien accueille les tombes de grandes personnalités de la Nation ?",["Les Invalides","Le Panthéon","L'Arc de triomphe","Le Sacré-Cœur"],1,"Le Panthéon : « Aux grands hommes la patrie reconnaissante ». Victor Hugo, Marie Curie et Simone Veil y reposent, entre autres."],
 ["Que veut dire « ballottage » ?",["Une égalité parfaite des voix","Aucun candidat n'a la majorité absolue : il faut un second tour","Un vote annulé","Un candidat qui change de parti"],1,"Personne n'a obtenu plus de 50 % des suffrages exprimés au premier tour : place au second tour."],
 ["Quand commence la campagne officielle du premier tour ?",["Un an avant","Six mois avant","Environ deux semaines avant","La veille au soir"],2,"Le deuxième lundi qui précède le premier tour, soit environ deux semaines avant le vote."],
 ["Pendant la campagne officielle, comment le temps de parole des candidats est-il réparti à la radio et à la télévision ?",["Selon les sondages","À égalité stricte entre tous les candidats","Selon le nombre de députés de leur parti","Au plus offrant"],1,"À égalité stricte entre tous les candidats, sous le contrôle de l'Arcom."],
