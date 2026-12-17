@@ -47,12 +47,15 @@ button:disabled{cursor:default}
 .morph.done .m-after{opacity:1;animation:none}.morph.done .m-before,.morph.done .swirl,.morph.done .confetti{display:none}
 .swirl{position:absolute;left:50%;top:52.6%;width:12%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:conic-gradient(#1f3fbf,#fff,#e0283a,#f5c542,#1f3fbf);opacity:0}
 .confetti i{position:absolute;top:-4%;width:8px;height:14px;border-radius:2px;opacity:0}
-.go .m-before{animation:mb 2.8s forwards}.go .swirl{animation:sw 2.8s forwards}.go .m-after{animation:ma 2.9s forwards}.go .confetti i{animation:cf 2.4s ease-in forwards}
-@keyframes mb{0%{transform:none}8%{transform:rotate(-2deg) scale(1.02)}16%{transform:rotate(2deg) scale(1.02)}24%{transform:rotate(-2deg)}32%{transform:none;filter:none}74%{filter:blur(6px) brightness(1.6)}100%{opacity:0}}
-@keyframes sw{0%,34%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}44%{opacity:1}74%{transform:translate(-50%,-50%) scale(9) rotate(540deg);opacity:1}100%{transform:translate(-50%,-50%) scale(16) rotate(900deg);opacity:0}}
-@keyframes ma{0%,70%{opacity:0;transform:scale(1.08)}100%{opacity:1;transform:none}}
+.scan{position:absolute;left:0;right:0;top:0;height:3px;background:#fff;box-shadow:0 0 12px 4px #9fd0ff;opacity:0}
+.morph.done .scan{display:none}
+.go .m-before{animation:mb 2.8s forwards}.go .swirl{animation:sw 2.8s forwards}.go .m-after{animation:ma 2.6s steps(32,end) 2s both}.go .scan{animation:sc 2.6s steps(32,end) 2s both}.go .confetti i{animation:cf 2.4s ease-in forwards}
+@keyframes mb{0%{transform:none}8%{transform:rotate(-2deg) scale(1.02)}16%{transform:rotate(2deg) scale(1.02)}24%{transform:rotate(-2deg)}32%{transform:none;filter:none}60%{filter:blur(4px) brightness(1.4)}76%,100%{filter:none}}
+@keyframes sw{0%,34%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}44%{opacity:1}60%{transform:translate(-50%,-50%) scale(9) rotate(540deg);opacity:1}72%,100%{transform:translate(-50%,-50%) scale(12) rotate(720deg);opacity:0}}
+@keyframes ma{0%{opacity:1;clip-path:inset(0 0 100% 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes sc{0%{opacity:.9;top:0}99%{opacity:.9}100%{opacity:0;top:100%}}
 @keyframes cf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(720px) rotate(720deg)}}
-@media (prefers-reduced-motion:reduce){.go .m-before,.go .swirl,.go .confetti i{animation:none;opacity:0}.go .m-after{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.go .m-before,.go .swirl,.go .confetti i{animation:none;opacity:0}.go .m-after{animation:none;opacity:1}.go .scan{display:none}}
 .sqs{display:flex;gap:8px;margin:6px 0 4px}.sqs i{width:34px;height:34px;border-radius:8px;background:#1f8a4c;border:2px solid #fff6}.sqs i.ko{background:#e0283a}
 .mute{min-width:40px;padding:6px 8px}
 header>.row:last-child{flex-wrap:nowrap}
@@ -1187,17 +1190,18 @@ function drawFrame(x,W,fill){
 /* Recadrage : z = zoom, (fx, fy) = point de la photo placé au niveau du visage dans le médaillon */
 function coverDraw(img,o){o=o||{z:1,fx:.5,fy:.35};return(x,X,Y,W,H)=>{const s=Math.max(W/img.width,H/img.height)*o.z,w=img.width*s,h=img.height*s;
   let L=X+W/2-o.fx*w,T=Y+H*.38-o.fy*h;L=Math.min(X,Math.max(X+W-w,L));T=Math.min(Y,Math.max(Y+H-h,T));x.drawImage(img,L,T,w,h)}}
-function drawTitle(x,W,H,name){
+function drawTitle(x,W,H,name,ask){
   x.textAlign='center';
   x.fillStyle='#14206b';rr(x,90,1400,W-180,250,40);x.fill();x.strokeStyle='#f5c542';x.lineWidth=8;x.stroke();
-  x.fillStyle='#f5c542';x.font="78px 'Lilita One', Archivo, sans-serif";x.fillText('Président·e du jeu',W/2,1490);
-  let z=96;do{x.font=`${z}px 'Lilita One', Archivo, sans-serif`}while(x.measureText(name).width>W-260&&(z-=4)>36);x.fillStyle='#fff';x.fillText(name,W/2,1600);
+  if(ask){x.fillStyle='#f5c542';x.font="72px 'Lilita One', Archivo, sans-serif";x.fillText('Qui sera le président',W/2,1495);x.fillText('ou la présidente du jeu ?',W/2,1590)}
+  else{x.fillStyle='#f5c542';x.font="78px 'Lilita One', Archivo, sans-serif";x.fillText('Président·e du jeu',W/2,1490);
+  let z=96;do{x.font=`${z}px 'Lilita One', Archivo, sans-serif`}while(x.measureText(name).width>W-260&&(z-=4)>36);x.fillStyle='#fff';x.fillText(name,W/2,1600)}
   x.fillStyle='rgba(6,13,51,.82)';x.fillRect(0,H-210,W,210);['#1f3fbf','#ffffff','#e0283a'].forEach((f,k)=>{x.fillStyle=f;x.fillRect(k*W/3,H-210,W/3+1,10)});
   x.fillStyle='#fff';x.font="700 44px Nunito, Inter, sans-serif";x.fillText('Bienvenue au 55, rue du Faubourg-Saint-Honoré',W/2,H-130);
   const d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   const foot=`Direction 55 · ${d} · ${(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')}`;let fz=36;do{x.font=`700 ${fz}px Nunito, Inter, sans-serif`}while(x.measureText(foot).width>W-60&&(fz-=2)>18);x.fillStyle='#c9d3ff';x.fillText(foot,W/2,H-70);
 }
-function presCanvas(fill,name){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');drawElysee(x,W);drawFrame(x,W,fill);if(name)drawTitle(x,W,H,name);return c}
+function presCanvas(fill,name,ask){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');drawElysee(x,W);drawFrame(x,W,fill);if(name)drawTitle(x,W,H,name,ask);return c}
 /* Le mouton, dessiné dans le cadre avant la transformation */
 const SHEEP_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120"><g transform="scale(1.4)"><ellipse cx="-20" cy="-4" rx="11" ry="5.5" transform="rotate(20 -20 -4)" fill="#e8b98c" stroke="#161616" stroke-width="2.6"/><ellipse cx="20" cy="-4" rx="11" ry="5.5" transform="rotate(-20 20 -4)" fill="#e8b98c" stroke="#161616" stroke-width="2.6"/><circle cx="-14" cy="-16" r="10" fill="#fff" stroke="#161616" stroke-width="2.6"/><circle cx="14" cy="-16" r="10" fill="#fff" stroke="#161616" stroke-width="2.6"/><circle cx="0" cy="-22" r="11" fill="#fff" stroke="#161616" stroke-width="2.6"/><ellipse cx="0" cy="2" rx="15" ry="17" fill="#f6dcbd" stroke="#161616" stroke-width="3"/><path d="M-12 -24 a12 9 0 0 1 24 0" fill="#fff"/><circle cx="-6" cy="-2" r="3.4" fill="#161616"/><path d="M5 -2 q4 -3 8 0" fill="none" stroke="#161616" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="-11" cy="7" rx="4" ry="2.5" fill="#f4a3a3"/><ellipse cx="11" cy="7" rx="4" ry="2.5" fill="#f4a3a3"/><path d="M-6 10 q6 6 12 0" fill="none" stroke="#161616" stroke-width="2.6" stroke-linecap="round"/></g></svg>`;
 function sheepImg(){return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SHEEP_SVG))}
@@ -1222,10 +1226,10 @@ function presPortrait(){
 async function presReveal(img,name){
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))])}catch(e){}
   const sheep=await sheepImg().catch(()=>null);
-  const before=presCanvas((x,X,Y,W,H)=>{x.fillStyle='#bcd6ff';x.fillRect(X,Y,W,H);if(sheep)x.drawImage(sheep,X+W*.1,Y+H*.18,W*.8,W*.8)},name);
+  const before=presCanvas((x,X,Y,W,H)=>{x.fillStyle='#bcd6ff';x.fillRect(X,Y,W,H);if(sheep)x.drawImage(sheep,X+W*.1,Y+H*.18,W*.8,W*.8)},name,true);
   const o={z:1,fx:.5,fy:.35};if(presReveal.preset)Object.assign(o,presReveal.preset);
   const after=presCanvas(coverDraw(img,o),name);
-  const st=$('#stage');st.innerHTML=`<div class="morph"><img class="m-before" alt=""><div class="swirl"></div><img class="m-after" alt="Votre portrait de président·e devant l'Élysée"><div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${2.2+(i%10)*.08}s;background:${['#1f3fbf','#fff','#e0283a','#f5c542'][i%4]}"></i>`).join('')}</div></div>`;
+  const st=$('#stage');st.innerHTML=`<div class="morph"><img class="m-before" alt=""><div class="swirl"></div><img class="m-after" alt="Votre portrait de président·e devant l'Élysée"><div class="scan"></div><div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${4.5+(i%10)*.08}s;background:${['#1f3fbf','#fff','#e0283a','#f5c542'][i%4]}"></i>`).join('')}</div></div>`;
   st.querySelector('.m-before').src=before.toDataURL('image/jpeg',.9);
   const blob=await new Promise(r=>after.toBlob(r,'image/jpeg',.92));const url=URL.createObjectURL(blob);st.querySelector('.m-after').src=url;
   st.querySelector('.morph').classList.add('go');setTimeout(()=>{finale()},2100);
