@@ -372,30 +372,30 @@ var SITE=/(^|\.)direction55\.fr$/.test(location.hostname)?'https://direction55.f
 {
 /* ---------- Données : présidents (naissance, lieu, élection, mois à l'Élysée) ---------- */
 const PRES=[
- {n:"Charles de Gaulle",b:"1890-11-22",l:"Lille",y:1958,age:68,mo:123,c:["Né le 22 novembre 1890 à Lille","Auteur de l'appel du 18 juin 1940","Fondateur de la Ve République"],e:"Charles de Gaulle, premier président de la Ve République (1959-1969)."},
- {n:"Georges Pompidou",b:"1911-07-05",l:"Montboudif",y:1969,age:57,mo:57,c:["Né le 5 juillet 1911 à Montboudif, dans le Cantal","Ancien professeur de lettres, puis banquier","Seul président de la Ve mort en fonctions"],e:"Georges Pompidou, élu en 1969, mort à l'Élysée le 2 avril 1974."},
- {n:"Valéry Giscard d'Estaing",b:"1926-02-02",l:"Coblence",y:1974,age:48,mo:84,c:["Né le 2 février 1926 à Coblence, en Allemagne","Ministre des Finances sous de Gaulle et sous Pompidou","Élu en 1974 à 48 ans"],e:"Valéry Giscard d'Estaing, président de 1974 à 1981."},
- {n:"François Mitterrand",b:"1916-10-26",l:"Jarnac",y:1981,age:64,mo:168,c:["Né le 26 octobre 1916 à Jarnac, en Charente","Battu en 1965 puis en 1974","Élu à sa troisième tentative, en 1981"],e:"François Mitterrand, deux septennats : 14 ans à l'Élysée, un record."},
- {n:"Jacques Chirac",b:"1932-11-29",l:"Paris",y:1995,age:62,mo:144,c:["Né le 29 novembre 1932 à Paris","Maire de Paris de 1977 à 1995","Élu en 1995, réélu en 2002"],e:"Jacques Chirac : un septennat puis le premier quinquennat."},
- {n:"Nicolas Sarkozy",b:"1955-01-28",l:"Paris",y:2007,age:52,mo:60,c:["Né le 28 janvier 1955 à Paris","Devenu maire de Neuilly-sur-Seine à 28 ans","Élu en 2007 face à Ségolène Royal"],e:"Nicolas Sarkozy, président de 2007 à 2012."},
- {n:"François Hollande",b:"1954-08-12",l:"Rouen",y:2012,age:57,mo:60,c:["Né le 12 août 1954 à Rouen","Premier secrétaire du Parti socialiste de 1997 à 2008","Élu en 2012 face au président sortant"],e:"François Hollande, président de 2012 à 2017."},
- {n:"Emmanuel Macron",b:"1977-12-21",l:"Amiens",y:2017,age:39,mo:null,c:["Né le 21 décembre 1977 à Amiens","Ministre de l'Économie de 2014 à 2016","Élu en 2017 sans avoir jamais été élu auparavant"],e:"Emmanuel Macron, élu en 2017 à 39 ans, réélu en 2022."}
+ {n:"Charles de Gaulle",b:"1890-11-22",l:"Lille",y:1958,age:68,mo:123,c:["Naissance : 22 novembre 1890, à Lille","Auteur de l'appel du 18 juin 1940","Fondateur de la Ve République"],e:"Charles de Gaulle, premier président de la Ve République (1959-1969)."},
+ {n:"Georges Pompidou",b:"1911-07-05",l:"Montboudif",y:1969,age:57,mo:57,c:["Naissance : 5 juillet 1911, à Montboudif, dans le Cantal","Ancien professeur de lettres, puis banquier","Seul président de la Ve mort en fonctions"],e:"Georges Pompidou, élu en 1969, mort à l'Élysée le 2 avril 1974."},
+ {n:"Valéry Giscard d'Estaing",b:"1926-02-02",l:"Coblence",y:1974,age:48,mo:84,c:["Naissance : 2 février 1926, à Coblence, en Allemagne","Ministre des Finances sous de Gaulle et sous Pompidou","Élu en 1974 à 48 ans"],e:"Valéry Giscard d'Estaing, président de 1974 à 1981."},
+ {n:"François Mitterrand",b:"1916-10-26",l:"Jarnac",y:1981,age:64,mo:168,c:["Naissance : 26 octobre 1916, à Jarnac, en Charente","Battu en 1965 puis en 1974","Élu à sa troisième tentative, en 1981"],e:"François Mitterrand, deux septennats : 14 ans à l'Élysée, un record."},
+ {n:"Jacques Chirac",b:"1932-11-29",l:"Paris",y:1995,age:62,mo:144,c:["Naissance : 29 novembre 1932, à Paris","Maire de Paris de 1977 à 1995","Élu en 1995, réélu en 2002"],e:"Jacques Chirac : un septennat puis le premier quinquennat."},
+ {n:"Nicolas Sarkozy",b:"1955-01-28",l:"Paris",y:2007,age:52,mo:60,c:["Naissance : 28 janvier 1955, à Paris","Devenu maire de Neuilly-sur-Seine à 28 ans","Élu en 2007 face à Ségolène Royal"],e:"Nicolas Sarkozy, président de 2007 à 2012."},
+ {n:"François Hollande",b:"1954-08-12",l:"Rouen",y:2012,age:57,mo:60,c:["Naissance : 12 août 1954, à Rouen","Premier secrétaire du Parti socialiste de 1997 à 2008","Élu en 2012 face au président sortant"],e:"François Hollande, président de 2012 à 2017."},
+ {n:"Emmanuel Macron",b:"1977-12-21",l:"Amiens",y:2017,age:39,mo:null,c:["Naissance : 21 décembre 1977, à Amiens","Ministre de l'Économie de 2014 à 2016","Élu en 2017 sans avoir jamais été élu auparavant"],e:"Emmanuel Macron, élu en 2017 à 39 ans, réélu en 2022."}
 ];
 /* ---------- Données : personnalités annoncées pour 2027 (faits biographiques uniquement) ---------- */
 const CAND=[
- {n:"Jean-Luc Mélenchon",b:"1951-08-19",c:["Né le 19 août 1951 à Tanger, au Maroc","Ancien sénateur socialiste, il fonde le Parti de gauche en 2008","Candidat en 2012, 2017 et 2022"]},
- {n:"Dominique de Villepin",b:"1953-11-14",c:["Né le 14 novembre 1953 à Rabat, au Maroc","Célèbre pour son discours à l'ONU contre la guerre en Irak, en 2003","Premier ministre de 2005 à 2007"]},
- {n:"Éric Zemmour",b:"1958-08-31",c:["Né le 31 août 1958 à Montreuil","Journaliste et essayiste","Fondateur de Reconquête, candidat en 2022"]},
- {n:"Nicolas Dupont-Aignan",b:"1961-03-07",c:["Né le 7 mars 1961 à Paris","Maire de Yerres pendant plus de 20 ans","Candidat en 2012, 2017 et 2022"]},
- {n:"Bernard Cazeneuve",b:"1963-06-02",c:["Né le 2 juin 1963 à Senlis","Ministre de l'Intérieur de 2014 à 2016","Premier ministre de décembre 2016 à mai 2017"]},
- {n:"Bruno Retailleau",b:"1960-11-20",c:["Né le 20 novembre 1960 à Cholet","Longtemps sénateur de la Vendée","Ministre de l'Intérieur de 2024 à 2025, président des Républicains"]},
- {n:"Xavier Bertrand",b:"1965-03-21",c:["Né le 21 mars 1965 à Châlons-sur-Marne","Ancien agent général d'assurances","Président de la région Hauts-de-France"]},
- {n:"Marine Le Pen",b:"1968-08-05",c:["Née le 5 août 1968 à Neuilly-sur-Seine","Avocate de formation","Qualifiée au second tour en 2017 et en 2022"]},
- {n:"Nathalie Arthaud",b:"1970-02-23",c:["Née le 23 février 1970 à Peyrins, dans la Drôme","Professeure d'économie et gestion","Porte-parole de Lutte ouvrière, candidate en 2012, 2017 et 2022"]},
- {n:"Édouard Philippe",b:"1970-11-28",c:["Né le 28 novembre 1970 à Rouen","Maire du Havre","Premier ministre de 2017 à 2020"]},
- {n:"Raphaël Glucksmann",b:"1979-10-15",c:["Né le 15 octobre 1979 à Boulogne-Billancourt","Fils du philosophe André Glucksmann","Cofondateur de Place publique, député européen"]},
- {n:"Teddy Riner",b:"1989-04-07",c:["Né le 7 avril 1989 à Pointe-à-Pitre, en Guadeloupe","Onze fois champion du monde, cinq fois champion olympique","Candidat surprise, annoncé en novembre 2026, « ni de droite ni de gauche »"]},
- {n:"Gabriel Attal",b:"1989-03-16",c:["Né le 16 mars 1989 à Clamart","Ministre de l'Éducation nationale en 2023","Plus jeune Premier ministre de la Ve République, en 2024"]}
+ {n:"Jean-Luc Mélenchon",b:"1951-08-19",c:["Naissance : 19 août 1951, à Tanger, au Maroc","Ancien sénateur socialiste, il fonde le Parti de gauche en 2008","En lice en 2012, 2017 et 2022"]},
+ {n:"Dominique de Villepin",b:"1953-11-14",c:["Naissance : 14 novembre 1953, à Rabat, au Maroc","Célèbre pour son discours à l'ONU contre la guerre en Irak, en 2003","Premier ministre de 2005 à 2007"]},
+ {n:"Éric Zemmour",b:"1958-08-31",c:["Naissance : 31 août 1958, à Montreuil","Journaliste et essayiste","Fondateur de Reconquête, en lice en 2022"]},
+ {n:"Nicolas Dupont-Aignan",b:"1961-03-07",c:["Naissance : 7 mars 1961, à Paris","Maire de Yerres pendant plus de 20 ans","En lice en 2012, 2017 et 2022"]},
+ {n:"Bernard Cazeneuve",b:"1963-06-02",c:["Naissance : 2 juin 1963, à Senlis","Ministre de l'Intérieur de 2014 à 2016","Premier ministre de décembre 2016 à mai 2017"]},
+ {n:"Bruno Retailleau",b:"1960-11-20",c:["Naissance : 20 novembre 1960, à Cholet","Longtemps sénateur de la Vendée","Ministre de l'Intérieur de 2024 à 2025, président des Républicains"]},
+ {n:"Xavier Bertrand",b:"1965-03-21",c:["Naissance : 21 mars 1965, à Châlons-sur-Marne","Ancien agent général d'assurances","Président de la région Hauts-de-France"]},
+ {n:"Marine Le Pen",f:1,b:"1968-08-05",c:["Naissance : 5 août 1968, à Neuilly-sur-Seine","A d'abord exercé comme avocat, au barreau de Paris","Présente au second tour en 2017 et en 2022"]},
+ {n:"Nathalie Arthaud",f:1,b:"1970-02-23",c:["Naissance : 23 février 1970, à Peyrins, dans la Drôme","Enseigne l'économie et la gestion dans un lycée","Porte-parole de Lutte ouvrière, en lice en 2012, 2017 et 2022"]},
+ {n:"Édouard Philippe",b:"1970-11-28",c:["Naissance : 28 novembre 1970, à Rouen","Maire du Havre","Premier ministre de 2017 à 2020"]},
+ {n:"Raphaël Glucksmann",b:"1979-10-15",c:["Naissance : 15 octobre 1979, à Boulogne-Billancourt","Son père était le philosophe André Glucksmann","Cofondateur de Place publique, député européen"]},
+ {n:"Teddy Riner",b:"1989-04-07",c:["Naissance : 7 avril 1989, à Pointe-à-Pitre, en Guadeloupe","Onze fois champion du monde, cinq fois champion olympique","Candidature surprise, annoncée en novembre 2026, « ni de droite ni de gauche »"]},
+ {n:"Gabriel Attal",b:"1989-03-16",c:["Naissance : 16 mars 1989, à Clamart","Ministre de l'Éducation nationale en 2023","Plus jeune Premier ministre de la Ve République, en 2024"]}
 ];
 /* ---------- QCM : [question, options, index bonne réponse, anecdote] ---------- */
 const QP=[
@@ -781,7 +781,12 @@ const BONUS_LV={"Florian Philippot":0,"David Lisnard":1,"Francis Lalanne":3,"Del
 const cardLv=n=>n in BONUS_LV?BONUS_LV[n]:(CAND.findIndex(p=>p.n===n)<7?6:7);
 const mkQcm=q=>({t:'qcm',q:q[0],o:shuffle(q[1].map((t,i)=>({t,c:i===q[2]}))),e:q[3]});
 const mkMini=m=>({t:'qcm',q:m[1],o:shuffle(m[2].map((t,i)=>({t,c:i===m[3]}))),e:m[4],card:m[0],bonus:1});
-const mkWho=(p,pool,card)=>({t:'who',c:p.c,o:shuffle([p,...shuffle(pool.filter(x=>x!==p)).slice(0,3)]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`,card:card?p.n:null});
+/* Choix des 3 autres réponses : jamais une seule femme parmi les 4, pour que le genre ne donne pas la réponse */
+const whoPick=(p,pool)=>{const others=shuffle(pool.filter(x=>x!==p)),W=others.filter(x=>x.f),M=others.filter(x=>!x.f);
+  if(!pool.some(x=>x.f))return others.slice(0,3);
+  const nW=p.f?Math.min(W.length,1+(Math.random()<.4?1:0)):(Math.random()<.5&&W.length>=2?2:0);
+  return shuffle([...W.slice(0,nW),...M.slice(0,3-nW)]).slice(0,3)};
+const mkWho=(p,pool,card)=>({t:'who',c:p.c,o:shuffle([p,...whoPick(p,pool)]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`,card:card?p.n:null});
 const mkOrd=(r,people)=>{const pool=shuffle(people.filter(p=>r.k(p)!=null)),items=[],seen=new Set();for(const p of pool){const v=r.k(p);if(!seen.has(v)){seen.add(v);items.push(p)}if(items.length===4)break}
   const sorted=items.slice().sort((a,b)=>(r.k(a)<r.k(b)?-1:1)*(r.asc?1:-1));return{t:'order',q:r.q,items:shuffle(items).map(p=>({t:p.n,l:r.lab(p)})),sol:sorted.map(p=>p.n)}};
 const mkCross=c=>({t:'order',q:c[0],items:shuffle(c[1].map(([t,l])=>({t,l}))),sol:c[1].map(x=>x[0]),note:c[2]});
