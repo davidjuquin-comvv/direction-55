@@ -666,6 +666,7 @@ const CROSS2=[
 ["De la ville la plus peuplée à la moins peuplée",[["Paris","environ 2,1 millions"],["Marseille","environ 870 000"],["Lille","environ 235 000"],["Le Havre","environ 165 000"]],"Populations municipales arrondies : les écarts sont assez grands pour que l'ordre ne fasse aucun doute."]
 ];
 const ALLC=CAND.length+MINI.length;
+const BONUS_INFO={"Florian Philippot":"Président des Patriotes, ancien vice-président du Front national","David Lisnard":"Maire de Cannes depuis 2014","Francis Lalanne":"Chanteur, auteur de « On se retrouvera » (1979)","Delphine Batho":"Ministre de l'Écologie en 2012-2013, députée des Deux-Sèvres","Fabien Roussel":"Secrétaire national du Parti communiste, candidat en 2022","Anasse Kazib":"Cheminot et syndicaliste, porte-parole de Révolution permanente","Juan Branco":"Avocat et essayiste, auteur de « Crépuscule » (2019)"};
 const BONUS_LV={"Florian Philippot":0,"David Lisnard":1,"Francis Lalanne":3,"Delphine Batho":4,"Fabien Roussel":6,"Anasse Kazib":8,"Juan Branco":9};
 const cardLv=n=>n in BONUS_LV?BONUS_LV[n]:(CAND.findIndex(p=>p.n===n)<7?6:7);
 const mkQcm=q=>({t:'qcm',q:q[0],o:shuffle(q[1].map((t,i)=>({t,c:i===q[2]}))),e:q[3]});
@@ -729,7 +730,7 @@ function soloMap(){
     <button class="play" id="${fin?'cert':'play'}">${fin?'Mon titre':'Jouer'}</button>
   </div>
   <h2 style="font-size:28px">Mes cartes candidats</h2>
-  <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],'Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no${cardLv(n)<=solo.lvl?' get':''}" data-get="${cardLv(n)}"><b>?</b><small>À gagner au niveau ${cardLv(n)+1} · ${LV[cardLv(n)].t}${cardLv(n)<=solo.lvl?'<br><u>Touchez pour rejouer</u>':''}</small></div>`).join('')}</div>
+  <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],(BONUS_INFO[m[0]]||'')+' · Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no${cardLv(n)<=solo.lvl?' get':''}" data-get="${cardLv(n)}"><b>?</b><small>À gagner au niveau ${cardLv(n)+1} · ${LV[cardLv(n)].t}${cardLv(n)<=solo.lvl?'<br><u>Touchez pour rejouer</u>':''}</small></div>`).join('')}</div>
   <p class="small" style="margin:0">Personnalités annoncées selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel. Votre progression reste sur cet appareil.</p>
   <div class="row"><button class="alt" id="back">Retour à l'accueil</button><button class="alt" id="reset">Recommencer la route</button><button class="alt" id="cred">Crédits photos</button></div></section>`;
   $('#cred').onclick=credits;
