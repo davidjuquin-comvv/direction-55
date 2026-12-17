@@ -509,8 +509,9 @@ const PHOTO={"Nathalie Arthaud": {"f": "portraits/nathalie-arthaud.png", "a": "K
 function avatar(name,size){const ph=PHOTO[name];return ph?`<img class="ph" src="${ph.f}" width="${size}" height="${size}" alt="${name}, portrait au crayon">`:avatarDrawn(name,size)}
 function credits(){
   clearInterval(timer);scrollTo(0,0);
-  app.innerHTML=`<section style="display:grid;gap:14px"><h1>Crédits photos</h1><p class="lead" style="margin:0">Les portraits au crayon sont tirés de photos libres de Wikimedia Commons, détourées et retouchées pour le jeu. Merci à leurs auteurs.</p>
+  app.innerHTML=`<section style="display:grid;gap:14px"><h1>Crédits</h1><p class="lead" style="margin:0">Les portraits au crayon sont tirés de photos libres de Wikimedia Commons, détourées et retouchées pour le jeu. Merci à leurs auteurs.</p>
   <ul class="cred">${Object.entries(PHOTO).map(([n,v])=>`<li><img src="${v.f}" width="44" height="44" alt=""><div><b>${n}</b><small>Photo : ${v.a||'auteur sur la page'} · ${v.l} · <a href="${v.u}" target="_blank" rel="noopener">voir l'original</a></small></div></li>`).join('')}</ul>
+  <p style="margin:0"><b>Musique</b> : La Marseillaise (Rouget de Lisle, 1792), jouée par la fanfare de l'US Navy. Enregistrement du domaine public, <a href="https://commons.wikimedia.org/wiki/File:La_Marseillaise.ogg" target="_blank" rel="noopener" style="color:#fff">source sur Wikimedia Commons</a>.</p>
   <p class="small" style="margin:0">Les portraits modifiés sont diffusés sous la même licence que la photo d'origine (CC BY-SA quand c'est le cas).</p>
   <div class="row"><button class="alt" id="back2">Retour</button></div></section>`;
   $('#back2').onclick=()=>soloMap();
@@ -677,6 +678,19 @@ function jingle(mel=MARS_10){
     return t-t0+.1;
   }catch(e){return 0}
 }
+/* La Marseillaise par la fanfare de l'US Navy (enregistrement du domaine public, Wikimedia Commons).
+   Renvoie une promesse : la durée en secondes si le son démarre, une erreur si le navigateur le bloque. */
+let anthemEl=null;
+function anthem(which){
+  if(anthemEl){anthemEl.pause();anthemEl=null}
+  const a=new Audio(`sons/marseillaise-${which}.mp3`);a.preload='auto';anthemEl=a;
+  return a.play().then(()=>new Promise(res=>{
+    const d=()=>res(isFinite(a.duration)&&a.duration>0?a.duration:(which==='intro'?8.3:21.1));
+    a.readyState>=1?d():a.addEventListener('loadedmetadata',d,{once:true});
+  }));
+}
+/* Hymne de fin : la fanfare, sinon les cuivres synthétiques. */
+function finale(){anthem('finale').catch(()=>jingle(MARS_10))}
 /* Écran d'ouverture : logo, présentation et hymne. Un seul bouton : il lance l'hymne si le navigateur attend un geste,
    se remplit pendant la musique, puis devient « En route ! » à la fin de l'hymne. */
 function splash(next){
@@ -685,23 +699,22 @@ function splash(next){
   const go=$('#sp-go'),bar=$('#sp-bar'),txt=$('#sp-txt');
   let state='idle';
   const ready=()=>{state='ready';go.disabled=false;go.classList.remove('wait');bar.style.width='100%';txt.textContent='En route !'};
-  const run=()=>{
-    if(state!=='idle')return;state='playing';
-    const dur=jingle(MARS_INTRO)||0;
-    if(!dur){ready();return}
-    go.disabled=true;go.classList.add('wait');txt.textContent='♪ La Marseillaise…';
+  const playing=dur=>{
+    state='playing';go.disabled=true;go.classList.add('wait');txt.textContent='♪ La Marseillaise…';
     bar.style.transition=`width ${dur}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='100%'));
     setTimeout(ready,dur*1000);
   };
-  go.onclick=()=>{if(state==='idle')run();else if(state==='ready')next()};
-  const ac=audioCtx();
-  if(!ac){ready();return}
-  go.disabled=false;txt.textContent='🔊 Écouter l\'hymne';
-  if(ac.state==='running')run();
-  else ac.resume().then(()=>{if(ac.state==='running')run()}).catch(()=>{});
+  const synth=()=>{const d=jingle(MARS_INTRO);d?playing(d):ready()};
+  go.onclick=()=>{
+    if(state==='idle'){state='starting';anthem('intro').then(playing).catch(synth)}
+    else if(state==='ready'){if(anthemEl)anthemEl.pause();next()}
+  };
+  txt.textContent='🔊 Écouter l\'hymne';
+  /* Si le navigateur autorise le son sans geste, l'hymne démarre tout seul. */
+  anthem('intro').then(d=>{if(state==='idle')playing(d)}).catch(()=>{});
 }
 function cert(){
-  clearInterval(timer);scrollTo(0,0);jingle(MARS_10);
+  clearInterval(timer);scrollTo(0,0);finale();
   const name=solo.name||'Candidat mystère';
   const txt=`J'ai pris la route du 55 jusqu'au bout : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À vous de jouer ! ${location.href.split('#')[0]}`;
   app.innerHTML=`<section style="display:grid;gap:18px"><div class="cert"><p style="margin:0;font-weight:600">Bienvenue au 55, rue du Faubourg-Saint-Honoré</p>
@@ -710,7 +723,7 @@ function cert(){
   <div class="share" id="sh"></div>
   <div class="row"><button id="cp">Copier pour mes amis</button><button class="alt" id="jg">♪ Rejouer l'hymne</button><button class="alt" id="map">Voir ma route et mes cartes</button></div><p class="small" id="cpmsg" style="margin:0"></p></section>`;
   $('#cn').textContent=name;$('#sh').textContent=txt;
-  $('#map').onclick=soloMap;$('#jg').onclick=()=>jingle();
+  $('#map').onclick=soloMap;$('#jg').onclick=finale;
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
 }
 $('#nav').onclick=vote;

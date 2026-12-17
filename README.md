@@ -10,9 +10,14 @@ Page unique : `index.html` (HTML, CSS et JavaScript, sans dépendance). La progr
 
 Uniquement des faits vérifiables. Les personnalités 2027 sont celles annoncées par la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel.
 
-## Jingle
+## Musique
 
-Les 10 premières notes de La Marseillaise (Rouget de Lisle, 1792, domaine public), jouées par le navigateur (Web Audio).
+La Marseillaise (Rouget de Lisle, 1792), jouée par la fanfare de l'US Navy (United States Navy Band). Enregistrement du domaine public : [La_Marseillaise.ogg sur Wikimedia Commons](https://commons.wikimedia.org/wiki/File:La_Marseillaise.ogg).
+
+- `sons/marseillaise-intro.mp3` : les 8 premières secondes, sur l'écran d'ouverture.
+- `sons/marseillaise-finale.mp3` : les 21 premières secondes, sur l'écran de victoire.
+
+Si un fichier ne se charge pas, le navigateur joue la mélodie en cuivres synthétiques (Web Audio).
 
 ## Crédits photos
 
