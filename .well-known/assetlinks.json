@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "fr.direction55.app",
+    "sha256_cert_fingerprints": ["9A:35:2A:CF:D8:CB:55:FD:EE:06:7A:ED:BD:E9:8A:C2:4D:70:AC:A6:CC:35:4B:41:D6:D1:06:2E:08:BA:C7:AA"]
+  }
+}]
