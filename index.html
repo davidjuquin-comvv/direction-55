@@ -65,7 +65,12 @@ button:disabled{cursor:default}
 .askbox{background:#14206b;border:3px solid #f5c542;border-radius:22px;padding:22px;display:grid;gap:14px;text-align:center;max-width:380px;box-shadow:0 20px 50px #000b}
 .askbox h2{margin:0}
 .rth{display:grid;gap:8px}.rth button{width:100%}
-#gohome{display:flex;flex-wrap:nowrap;align-items:center;white-space:nowrap}
+.rth button.on,.rth button.on:hover{background:linear-gradient(#ffe27a,#e3a81b)!important;color:#14206b!important;box-shadow:0 5px 0 #8a5d00,0 10px 20px #0007}
+.rth button.on::before{content:'✓ '}
+#best{margin:0;padding:8px 16px;text-align:center;font:700 15px Nunito,sans-serif;color:#f5c542;background:#08124a}
+.splash-on>#best{display:none}
+#gohome{display:flex;flex-wrap:nowrap;align-items:center;white-space:nowrap;flex:none}
+header #nav{max-width:118px;line-height:1.15}
 #gohome:focus-visible{outline:3px solid #f5c542;outline-offset:4px;border-radius:8px}
 header>.row:last-child{flex-wrap:nowrap}
 .spmute{position:absolute;top:14px;right:14px;z-index:3;background:linear-gradient(#4366ec,#1d3aa8);color:#fff;border:2px solid #f5c542;border-radius:14px;font-size:20px;min-height:44px}
@@ -196,6 +201,9 @@ button:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #7a0f1
 button.alt,.modes button.b,.solo,.navl{background:linear-gradient(#4366ec,#1d3aa8);color:#fff;box-shadow:0 5px 0 #0b1a5c,0 10px 20px #0007}
 .navl{border-width:2px;box-shadow:0 3px 0 #0b1a5c}
 .modes small,.solo small{font-family:Nunito,sans-serif;font-weight:600}
+.solo-col .modes button,.solo-col .solo{text-align:center;justify-items:center;gap:6px}
+.solo-col .modes button>span,.solo-col .solo>span{font-size:clamp(23px,6vw,28px);line-height:1.15}
+.solo-col .modes button small,.solo-col .solo small{font-size:16px;line-height:1.4}
 .opts button{background:linear-gradient(#ffffff,#dde4ff);color:#0d1233;border:3px solid #fff;box-shadow:0 4px 0 #8d9ad6;font-family:Nunito,sans-serif;font-weight:800;text-shadow:none}
 .opts button span{background:linear-gradient(#4366ec,#1d3aa8);border-radius:10px}
 .opts .good{background:linear-gradient(#3cc874,#1a8a48);color:#fff;border-color:var(--gold);box-shadow:0 4px 0 #0e5a2d}
@@ -246,7 +254,8 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
 </style>
 </head>
 <body>
-<header><button type="button" id="gohome" class="row" aria-label="Direction 55 : revenir à l'accueil" style="gap:12px;background:none;border:0;box-shadow:none;padding:0;color:inherit;cursor:pointer;min-height:0"><img src="logo/icone-55.png" alt="" width="38" height="38"><b style="font-size:18px">Direction 55</b></button><div class="row" style="gap:12px"><span id="best" style="font-weight:600;font-size:14px"></span><button class="navl mute" type="button" aria-label="Couper le son">🔊</button><button class="navl" type="button" id="shareapp" aria-label="Partager l'appli">📣</button><button class="navl" id="nav">Préparer mon vote</button></div></header>
+<header><button type="button" id="gohome" class="row" aria-label="Direction 55 : revenir à l'accueil" style="gap:12px;background:none;border:0;box-shadow:none;padding:0;color:inherit;cursor:pointer;min-height:0"><img src="logo/icone-55.png" alt="" width="38" height="38"><b style="font-size:18px">Direction 55</b></button><div class="row" style="gap:12px"><button class="navl mute" type="button" aria-label="Couper le son">🔊</button><button class="navl" type="button" id="shareapp" aria-label="Partager l'appli">📣</button><button class="navl" id="nav">Préparer mon vote</button></div></header>
+<p id="best" hidden></p>
 <main><div class="card" id="app"></div></main>
 <template id="splash">
   <section class="splash">
@@ -308,7 +317,7 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
 <path d="M-6 9 q6 6 12 0" stroke="#161616" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></g></svg></div>
       <p class="hsub">Ouvrez une salle et jouez en même temps, ou faites une partie rapide et envoyez votre score.</p>
       <div class="modes stack">
-        <button class="b" id="m-room"><span>👥 Jouer en salle avec mes amis</span><small>Créez une salle, invitez vos amis, choisissez « Les présidents » ou « Spécial 2027 » : mêmes questions en même temps, classement en direct.</small></button>
+        <button class="b" id="m-room"><span>👥 Jouer en salle avec mes amis</span><small>Choisissez « Les présidents » ou « Spécial 2027 », invitez vos amis : mêmes questions en même temps, classement en direct.</small></button>
         <p class="hsub" style="margin:6px 0 0">Partie rapide, puis défi à envoyer :</p>
         <button class="b" id="m-pres"><span>Les présidents</span><small>De Gaulle à Macron : les 8 présidents de la Ve République</small></button>
         <button id="m-2027"><span>Spécial 2027</span><small>Les personnalités annoncées pour la prochaine présidentielle</small></button>
@@ -426,7 +435,7 @@ const pick=a=>a[Math.random()*a.length|0];
 const grade=s=>GR.filter(g=>s>=g[0]).pop()[1];
 let st,timer,best={};
 try{best=JSON.parse(localStorage.getItem('qcm-elysee-best2')||'{}')||{}}catch(e){}
-const showBest=()=>{const t=[best.pres&&`Présidents ${best.pres}`,best.cand&&`2027 ${best.cand}`].filter(Boolean);$('#best').textContent=t.length?'Records : '+t.join(' · '):''};
+const showBest=()=>{const t=[best.pres&&`Présidents ${best.pres}`,best.cand&&`2027 ${best.cand}`].filter(Boolean);const b=$('#best');b.textContent=t.length?'🏆 Mes records : '+t.join(' · ')+' pts':'';b.hidden=!t.length};
 
 const DATES=[["2027-03-12","12 mars 2027","Dernier jour pour s'inscrire"],["2027-04-18","18 avril 2027","Premier tour"],["2027-05-02","2 mai 2027","Second tour"]];
 const CK=['c-ins','c-proc','c-id','c-bur'];
@@ -1057,7 +1066,8 @@ function salle(pre){
   app.innerHTML=`<section style="display:grid;gap:16px;max-width:560px;margin:auto"><h1 style="text-align:center">Jouer en salle</h1>
   <p style="margin:0;text-align:center">Créez une salle, envoyez le lien à vos amis, et répondez tous aux mêmes questions en même temps. Classement en direct !</p>
   <label style="display:grid;gap:6px;font-weight:700">Votre pseudo<input id="rp" maxlength="16" autocomplete="nickname" style="font:inherit;padding:12px;border-radius:12px;border:2px solid #f5c542"></label>
-  <button id="rc">Créer une salle</button>
+  <div style="display:grid;gap:8px"><b style="text-align:center">Choisissez le thème de la partie</b><div class="rth" id="rthc">${Object.entries(RTH).map(([k,v])=>`<button type="button" class="${k==='pres'?'on':'alt'}" data-th="${k}" aria-pressed="${k==='pres'}">${v.t}</button>`).join('')}</div></div>
+  <button id="rc">Créer la salle</button>
   <div style="display:grid;gap:8px;padding:14px;border:2px dashed #ffffff44;border-radius:16px"><b>Rejoindre une salle</b>
   <div class="row" style="flex-wrap:nowrap"><input id="rk" maxlength="4" placeholder="CODE" autocapitalize="characters" style="font:800 22px Archivo,sans-serif;letter-spacing:6px;text-transform:uppercase;width:130px;padding:10px;border-radius:12px;border:2px solid #f5c542;text-align:center"><button class="alt" id="rj">Rejoindre</button></div></div>
   <p class="small" id="rm" style="margin:0;min-height:1.4em"></p>
@@ -1066,14 +1076,15 @@ function salle(pre){
   $('#rp').value=rPseudo();if(pre)$('#rk').value=pre;
   const nm=()=>{const v=$('#rp').value.trim().slice(0,16);if(!v){$('#rm').textContent='Choisissez d\'abord un pseudo.';$('#rp').focus();return ''}try{localStorage.setItem('d55-pseudo',v)}catch(e){}return v};
   $('#rb').onclick=()=>{location.hash='';home()};
-  $('#rc').onclick=()=>{const n=nm();if(n)rConnect(Array.from({length:4},()=>RLET[Math.random()*RLET.length|0]).join(''),n,true)};
+  let th='pres';app.querySelectorAll('#rthc [data-th]').forEach(b=>b.onclick=()=>{th=b.dataset.th;app.querySelectorAll('#rthc [data-th]').forEach(x=>{const on=x===b;x.className=on?'on':'alt';x.setAttribute('aria-pressed',on)})});
+  $('#rc').onclick=()=>{const n=nm();if(n)rConnect(Array.from({length:4},()=>RLET[Math.random()*RLET.length|0]).join(''),n,true,th)};
   $('#rj').onclick=()=>{const n=nm(),c=$('#rk').value.trim().toUpperCase();if(!n)return;if(!/^[A-Z]{4}$/.test(c)){$('#rm').textContent='Le code fait 4 lettres.';return}rConnect(c,n,false)};
   if(pre)$('#rp').focus();
 }
-async function rConnect(code,name,host){
+async function rConnect(code,name,host,th){
   $('#rm').textContent='Connexion…';
   try{await loadMqtt()}catch(e){$('#rm').textContent='Impossible de charger le module réseau. Vérifiez votre connexion.';return}
-  R={code,name,host,id:MID,players:{},phase:'lobby',qs:[],i:-1,ans:{},cli:null,known:false,th:'pres'};
+  R={code,name,host,id:MID,players:{},phase:'lobby',qs:[],i:-1,ans:{},cli:null,known:false,th:th||'pres'};
   if(host)R.players[MID]={n:name,s:0,last:0};
   const cli=mqtt.connect(BROKER,{clientId:'d55-'+MID+'-'+Math.random().toString(36).slice(2,6),clean:true,keepalive:15,reconnectPeriod:2000,connectTimeout:10000,
     will:host?{topic:RTOP(code,'all'),payload:JSON.stringify({t:'gone'}),qos:1}:undefined});
