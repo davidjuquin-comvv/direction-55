@@ -477,7 +477,8 @@ function home(){
 /* construit une partie : 5 QCM, 3 « Qui suis-je ? », 2 classements */
 function build(mode){
   const people=mode==='pres'?PRES:CAND,bank=mode==='pres'?QP:QC;
-  const qcm=shuffle([...shuffle(bank).slice(0,4),pick(QVOTE)]).map(q=>{const o=shuffle(q[1].map((t,i)=>({t,c:i===q[2]})));return{t:'qcm',q:q[0],o,e:q[3]}});
+  const lyr=Math.random()<.5?[pick(Math.random()<.5?LYR_EASY:LYR_HARD)]:[];
+  const qcm=shuffle([...shuffle(bank).slice(0,4-lyr.length),...lyr,pick(QVOTE)]).map(q=>{const o=shuffle(q[1].map((t,i)=>({t,c:i===q[2]})));return{t:'qcm',q:q[0],o,e:q[3],m:!!q[4]}});
   const who=shuffle(people).slice(0,3).map(p=>{const others=shuffle(people.filter(x=>x!==p)).slice(0,3);return{t:'who',c:p.c,o:shuffle([p,...others]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`}});
   const ord=shuffle(ORD[mode==='pres'?'pres':'cand']).slice(0,2).map(r=>{
     const pool=shuffle(people.filter(p=>r.k(p)!=null));const items=[],seen=new Set();
@@ -495,9 +496,10 @@ function runTimer(sec,tick,out){const t0=performance.now(),tb=$('#tb');let last=
 function ask(){
   const q=st.qs[st.i];
   if(q.t==='qcm'){
-    app.innerHTML=head('QCM')+`<div class="time"><i id="tb"></i></div><h2 class="q">${q.q}</h2><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
+    if(q.m)bgMusic(true);
+    app.innerHTML=head(q.m?'🎵 Marseillaise':'QCM')+`<div class="time"><i id="tb"></i></div><h2 class="q">${q.q}</h2><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
     const t0=runTimer(T,null,()=>choose(-1));
-    const choose=k=>{clearInterval(timer);const left=Math.max(0,T-(performance.now()-t0)/1000);const good=k>=0&&q.o[k].c;reveal(k);finish(good?50+Math.round(left/T*50):0,k<0,q.e)};
+    const choose=k=>{clearInterval(timer);if(q.m)bgMusic(false);const left=Math.max(0,T-(performance.now()-t0)/1000);const good=k>=0&&q.o[k].c;reveal(k);finish(good?50+Math.round(left/T*50):0,k<0,q.e)};
     bind(choose);
   }else if(q.t==='who'){
     app.innerHTML=head('Qui suis-je\u00a0?')+`<div class="time"><i id="tb"></i></div><h2 class="q">Qui suis-je ? Moins il vous faut d'indices, plus vous marquez.</h2><ol class="clues">${q.c.map((c,i)=>`<li class="${i?'wait':''}">${c}</li>`).join('')}</ol><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
@@ -779,7 +781,7 @@ const ALLC=CAND.length+MINI.length;
 const BONUS_INFO={"Florian Philippot":"Président des Patriotes, ancien vice-président du Front national","David Lisnard":"Maire de Cannes depuis 2014","Francis Lalanne":"Chanteur, auteur de « On se retrouvera » (1979)","Delphine Batho":"Ancienne ministre de l'Écologie (2012-2013)","Fabien Roussel":"Secrétaire national du Parti communiste, candidat en 2022","Anasse Kazib":"Cheminot et syndicaliste, porte-parole de Révolution permanente","Juan Branco":"Avocat et essayiste, auteur de « Crépuscule » (2019)"};
 const BONUS_LV={"Florian Philippot":0,"David Lisnard":1,"Francis Lalanne":3,"Delphine Batho":4,"Fabien Roussel":6,"Anasse Kazib":8,"Juan Branco":9};
 const cardLv=n=>n in BONUS_LV?BONUS_LV[n]:(CAND.findIndex(p=>p.n===n)<7?6:7);
-const mkQcm=q=>({t:'qcm',q:q[0],o:shuffle(q[1].map((t,i)=>({t,c:i===q[2]}))),e:q[3]});
+const mkQcm=q=>({t:'qcm',q:q[0],o:shuffle(q[1].map((t,i)=>({t,c:i===q[2]}))),e:q[3],m:!!q[4]});
 const mkMini=m=>({t:'qcm',q:m[1],o:shuffle(m[2].map((t,i)=>({t,c:i===m[3]}))),e:m[4],card:m[0],bonus:1});
 /* Choix des 3 autres réponses : jamais une seule femme parmi les 4, pour que le genre ne donne pas la réponse */
 const whoPick=(p,pool)=>{const others=shuffle(pool.filter(x=>x!==p)),W=others.filter(x=>x.f),M=others.filter(x=>!x.f);
@@ -801,16 +803,33 @@ function fresh(pool,n){
   const keys=Object.keys(seen);if(keys.length>600)keys.sort((a,b)=>seen[a]-seen[b]).slice(0,keys.length-600).forEach(k=>delete seen[k]);
   saveSolo();return out;
 }
+/* ---------- La Marseillaise : quiz des paroles (Rouget de Lisle, 1792, domaine public) ---------- */
+const MARSEILLAISE=[
+ ["le 1er couplet",["Allons enfants de la Patrie,","Le jour de gloire est arrivé !","Contre nous de la tyrannie","L'étendard sanglant est levé,","Entendez-vous dans les campagnes","Mugir ces féroces soldats ?","Ils viennent jusque dans vos bras","Égorger vos fils, vos compagnes !"],"Le 1er couplet, celui que tout le monde chante dans les stades."],
+ ["le refrain",["Aux armes, citoyens,","Formez vos bataillons,","Marchons, marchons !","Qu'un sang impur","Abreuve nos sillons !"],"Le refrain, repris après chaque couplet."],
+ ["le 2e couplet",["Que veut cette horde d'esclaves,","De traîtres, de rois conjurés ?","Pour qui ces ignobles entraves,","Ces fers dès longtemps préparés ?","Français, pour nous, ah ! quel outrage","Quels transports il doit exciter !","C'est nous qu'on ose méditer","De rendre à l'antique esclavage !"],"Le 2e couplet est rarement chanté : bravo si vous le connaissiez !"],
+ ["le 3e couplet",["Quoi ! des cohortes étrangères","Feraient la loi dans nos foyers !","Quoi ! ces phalanges mercenaires","Terrasseraient nos fiers guerriers !","Grand Dieu ! par des mains enchaînées","Nos fronts sous le joug se ploieraient","De vils despotes deviendraient","Les maîtres de nos destinées !"],"Le 3e couplet est rarement chanté : bravo si vous le connaissiez !"],
+ ["le 4e couplet",["Tremblez, tyrans et vous perfides","L'opprobre de tous les partis,","Tremblez ! vos projets parricides","Vont enfin recevoir leurs prix !","Tout est soldat pour vous combattre,","S'ils tombent, nos jeunes héros,","La terre en produit de nouveaux,","Contre vous tout prêts à se battre !"],"Le 4e couplet est rarement chanté : bravo si vous le connaissiez !"],
+ ["le 5e couplet",["Français, en guerriers magnanimes,","Portez ou retenez vos coups !","Épargnez ces tristes victimes,","À regret s'armant contre nous.","Mais ces despotes sanguinaires,","Mais ces complices de Bouillé,","Tous ces tigres qui, sans pitié,","Déchirent le sein de leur mère !"],"Le 5e couplet est rarement chanté : bravo si vous le connaissiez !"],
+ ["le 6e couplet",["Amour sacré de la Patrie,","Conduis, soutiens nos bras vengeurs","Liberté, Liberté chérie,","Combats avec tes défenseurs !","Sous nos drapeaux que la victoire","Accoure à tes mâles accents,","Que tes ennemis expirants","Voient ton triomphe et notre gloire !"],"Le 6e couplet, « Amour sacré de la Patrie », est souvent chanté lors des cérémonies officielles."],
+ ["le 7e couplet, dit « couplet des enfants »",["Nous entrerons dans la carrière","Quand nos aînés n'y seront plus,","Nous y trouverons leur poussière","Et la trace de leurs vertus","Bien moins jaloux de leur survivre","Que de partager leur cercueil,","Nous aurons le sublime orgueil","De les venger ou de les suivre."],"Le 7e couplet, dit « couplet des enfants », a été ajouté peu après la création de l'hymne ; son auteur n'est pas connu avec certitude."]
+];
+/* Chaque question : un vers, trouvez la suite. Les mauvaises réponses viennent d'autres couplets, au même endroit du couplet. */
+const LYR=(()=>{const out=[];MARSEILLAISE.forEach(([nom,v,fait],ci)=>{for(let i=1;i<v.length;i++){
+  const others=[];MARSEILLAISE.forEach(([,w],cj)=>{if(cj!==ci){const x=w[Math.min(i,w.length-1)];if(x&&x!==v[i]&&!others.includes(x))others.push(x)}});
+  const bad=shuffle(others).slice(0,3);const opts=shuffle([v[i],...bad]);
+  out.push([`🎵 La Marseillaise, ${nom}. Après « ${v[i-1].replace(/[,;]$/,'')} », quelle est la suite ?`,opts,opts.indexOf(v[i]),`« ${v[i-1].replace(/[,;]$/,'')} / ${v[i]} » ${fait} Paroles de Rouget de Lisle, 1792.`,1,ci])}});return out})();
+const LYR_EASY=LYR.filter(q=>q[5]<2),LYR_HARD=LYR.filter(q=>q[5]>=2);
 const LV=[
- {t:"Électeur",th:"La République : symboles et institutions",n:6,b:()=>withBonus(fresh([...QR.slice(0,5),QR[7],...QR_SYM],5).map(mkQcm),["Florian Philippot"])},
+ {t:"Électeur",th:"La République : symboles et institutions",n:7,b:()=>withBonus(shuffle([...fresh([...QR.slice(0,5),QR[7],...QR_SYM],5),...fresh(LYR_EASY,1)]).map(mkQcm),["Florian Philippot"])},
  {t:"Conseiller municipal",th:"La République : les grandes dates",n:5,b:()=>withBonus(fresh([QR[5],QR[6],QR[8],...QR_DATES],4).map(mkQcm),["David Lisnard"])},
  {t:"Maire",th:"L'élection présidentielle : les bases et comment voter",n:5,b:()=>shuffle([...fresh([...QP.slice(0,3),QP[5],...QP_BASE],3),...fresh(QVOTE,2)]).map(mkQcm)},
- {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:6,b:()=>withBonus(fresh([QP[3],QP[4],...QP.slice(6),...QP_REC],5).map(mkQcm),["Francis Lalanne"])},
+ {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:7,b:()=>withBonus(shuffle([...fresh([QP[3],QP[4],...QP.slice(6),...QP_REC],5),...fresh(LYR_HARD,1)]).map(mkQcm),["Francis Lalanne"])},
  {t:"Député",th:"Les présidents : qui suis-je ?",n:5,b:()=>withBonus(shuffle([...fresh(PRES,3).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)]),["Delphine Batho"])},
- {t:"Sénateur",th:"Les présidents : les classements",n:4,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle([...fresh(PRES,1).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)])]},
+ {t:"Sénateur",th:"Les présidents : les classements",n:5,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle([...fresh(PRES,1).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm),...fresh(LYR_HARD,1).map(mkQcm)])]},
  {t:"Ministre",th:"Les candidats 2027 : première vague",n:8,b:()=>withBonus(shuffle(CAND.slice(0,7)).map(p=>mkWho(p,CAND,1)),["Fabien Roussel"])},
  {t:"Premier ministre",th:"Les candidats 2027 : seconde vague",n:6,b:()=>shuffle(CAND.slice(7)).map(p=>mkWho(p,CAND,1))},
- {t:"Candidat",th:"Spécial 2027 : le quiz",n:6,b:()=>withBonus(shuffle([...fresh([...QC,...QC2],3),...fresh(QVOTE,2)]).map(mkQcm),["Anasse Kazib"])},
+ {t:"Candidat",th:"Spécial 2027 : le quiz",n:7,b:()=>withBonus(shuffle([...fresh([...QC,...QC2],3),...fresh(QVOTE,2),...fresh(LYR_HARD,1)]).map(mkQcm),["Anasse Kazib"])},
  {t:"Président",th:"Le grand mélange : classements croisés",n:6,b:()=>withBonus(fresh([...CROSS,...CROSS2],5).map(mkCross),["Juan Branco"])}
 ];
 const NL=LV.length;
@@ -899,7 +918,7 @@ let anthemEl=null;
 var muted=(()=>{try{return localStorage.getItem('d55-mute')==='1'}catch(e){return false}})();
 function paintMute(){document.querySelectorAll('.mute').forEach(b=>{b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'Remettre le son':'Couper le son')})}
 var muteHook=null;
-function toggleMute(){muted=!muted;try{localStorage.setItem('d55-mute',muted?'1':'0')}catch(e){}if(muted){if(anthemEl)anthemEl.pause();if(jingle.ac&&jingle.ac.suspend)jingle.ac.suspend()}paintMute();if(muteHook)muteHook()}
+function toggleMute(){muted=!muted;try{localStorage.setItem('d55-mute',muted?'1':'0')}catch(e){}if(muted){if(anthemEl)anthemEl.pause();bgMusic(false);if(jingle.ac&&jingle.ac.suspend)jingle.ac.suspend()}paintMute();if(muteHook)muteHook()}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mute'))toggleMute()});
 function anthem(which){
   if(muted)return Promise.reject(new Error('muted'));
@@ -910,6 +929,9 @@ function anthem(which){
     a.readyState>=1?d():a.addEventListener('loadedmetadata',d,{once:true});
   }));
 }
+/* Fond musical des questions sur les paroles : la fanfare, doucement, coupée à la réponse. */
+let bgEl=null;
+function bgMusic(on){try{if(bgEl){bgEl.pause();bgEl=null}if(!on||muted)return;const a=new Audio('sons/marseillaise-finale.mp3');a.volume=.3;a.loop=true;bgEl=a;a.play().catch(()=>{})}catch(e){}}
 /* Hymne de fin : la fanfare, sinon les cuivres synthétiques. */
 function finale(){anthem('finale').catch(()=>jingle(MARS_10))}
 /* Écran d'ouverture : logo, présentation et hymne. Un seul bouton : il lance l'hymne si le navigateur attend un geste,
@@ -1090,7 +1112,7 @@ function askHome(){
   document.body.append(d);$('#askn').focus();
   const close=()=>{d.remove();document.removeEventListener('keydown',esc1)},esc1=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc1);
   $('#askn').onclick=close;d.onclick=e=>{if(e.target===d)close()};
-  $('#asky').onclick=()=>{close();if(R)rClose();clearInterval(timer);if(anthemEl){anthemEl.pause();anthemEl=null}history.replaceState(null,'',location.pathname+location.search);home();scrollTo(0,0)};
+  $('#asky').onclick=()=>{close();if(R)rClose();clearInterval(timer);bgMusic(false);if(anthemEl){anthemEl.pause();anthemEl=null}history.replaceState(null,'',location.pathname+location.search);home();scrollTo(0,0)};
 }
 function cardButton(o){
   const b=$('#img');if(!b)return;let blob=null;const p=makeCard(o).then(x=>blob=x).catch(()=>null);
@@ -1163,7 +1185,7 @@ function rHostMsg(m){
 }
 function rHostAnswer(k,ms){if(R&&R.phase==='q'&&!(MID in R.ans)){R.ans[MID]={k,ms};rHostCheck()}}
 function rHostCheck(){if(Object.keys(R.players).every(id=>id in R.ans))rReveal();else rSend('all',{t:'cnt',a:Object.keys(R.ans).length,p:Object.keys(R.players).length})}
-const RTH={pres:{t:'Les présidents',b:()=>[...QP,...QP_BASE,...QP_REC,...QPRES]},cand:{t:'Spécial 2027',b:()=>[...QC,...QC2]},mix:{t:'Tout mélangé',b:()=>[...QR,...QR_SYM,...QR_DATES,...QP,...QP_BASE,...QP_REC,...QPRES,...QC2,...(typeof QNEW1!=='undefined'?QNEW1:[])]}};
+const RTH={pres:{t:'Les présidents',b:()=>[...QP,...QP_BASE,...QP_REC,...QPRES]},cand:{t:'Spécial 2027',b:()=>[...QC,...QC2]},mix:{t:'Tout mélangé',b:()=>[...QR,...QR_SYM,...QR_DATES,...QP,...QP_BASE,...QP_REC,...QPRES,...QC2,...(typeof QNEW1!=='undefined'?QNEW1:[]),...LYR.filter((q,i)=>i%3===0)]}};
 function rStart(){
   const pool=RTH[R.th||'pres'].b();
   R.qs=[...shuffle(pool).slice(0,RQ-1),pick(QVOTE)].sort(()=>Math.random()-.5).map(mkQcm);
