@@ -44,6 +44,7 @@ button:disabled{cursor:default}
 .podium li:first-child{background:linear-gradient(#ffe27a,#e3a81b);color:#14206b;font-size:20px}
 .morph{position:relative;width:min(360px,86vw);aspect-ratio:9/16;margin:6px auto;border-radius:20px;overflow:hidden;box-shadow:0 14px 40px #000a;border:3px solid #f5c542}
 .morph img{position:absolute;inset:0;width:100%;height:100%;display:block}.m-after{opacity:0}
+.morph.done .m-after{opacity:1;animation:none}.morph.done .m-before,.morph.done .swirl,.morph.done .confetti{display:none}
 .swirl{position:absolute;left:50%;top:52.6%;width:12%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:conic-gradient(#1f3fbf,#fff,#e0283a,#f5c542,#1f3fbf);opacity:0}
 .confetti i{position:absolute;top:-4%;width:8px;height:14px;border-radius:2px;opacity:0}
 .go .m-before{animation:mb 2.8s forwards}.go .swirl{animation:sw 2.8s forwards}.go .m-after{animation:ma 2.9s forwards}.go .confetti i{animation:cf 2.4s ease-in forwards}
@@ -1183,7 +1184,9 @@ function drawFrame(x,W,fill){
   const kx=cx+rx*.42,ky=cy+ry*.55;[['#e0283a',44],['#ffffff',30],['#1f3fbf',16]].forEach(([f,r])=>{x.fillStyle=f;x.beginPath();x.arc(kx,ky,r,0,7);x.fill()});
   x.strokeStyle='#a87b12';x.lineWidth=4;x.beginPath();x.arc(kx,ky,44,0,7);x.stroke();
 }
-function coverDraw(img){return(x,X,Y,W,H)=>{const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,X+(W-w)/2,Y+(H-h)/2.6,w,h)}}
+/* Recadrage : z = zoom, (fx, fy) = point de la photo placé au niveau du visage dans le médaillon */
+function coverDraw(img,o){o=o||{z:1,fx:.5,fy:.35};return(x,X,Y,W,H)=>{const s=Math.max(W/img.width,H/img.height)*o.z,w=img.width*s,h=img.height*s;
+  let L=X+W/2-o.fx*w,T=Y+H*.38-o.fy*h;L=Math.min(X,Math.max(X+W-w,L));T=Math.min(Y,Math.max(Y+H-h,T));x.drawImage(img,L,T,w,h)}}
 function drawTitle(x,W,H,name){
   x.textAlign='center';
   x.fillStyle='#14206b';rr(x,90,1400,W-180,250,40);x.fill();x.strokeStyle='#f5c542';x.lineWidth=8;x.stroke();
@@ -1206,7 +1209,12 @@ function presPortrait(){
   <h1>Votre portrait officiel</h1><p style="margin:0">Choisissez un selfie : le mouton vous cède sa place devant l'Élysée.</p>
   <label class="play" style="display:grid;place-items:center;cursor:pointer">📸 Choisir ma photo<input type="file" accept="image/*" id="pf" hidden></label>
   <p class="small" style="margin:0">🔒 Votre photo reste sur votre téléphone : elle n'est envoyée nulle part, ni enregistrée par le jeu.</p>
-  <div id="stage"></div><div class="row" id="pact" hidden><button id="psh">Partager mon portrait</button><button class="alt" id="pre">Changer de photo</button></div><p class="small" id="pmsg" style="margin:0"></p>
+  <div id="stage"></div>
+  <div id="adj" hidden style="display:grid;gap:8px;text-align:left;padding:12px;border:2px dashed #ffffff44;border-radius:16px"><b style="text-align:center">Ajuster ma photo</b>
+  <label>🔍 Zoom <input type="range" id="az" min="1" max="10" step="0.1" value="1" style="width:100%"></label>
+  <label>↔️ Gauche / droite <input type="range" id="ax" min="0" max="1" step="0.005" value="0.5" style="width:100%"></label>
+  <label>↕️ Haut / bas <input type="range" id="ay" min="0" max="1" step="0.005" value="0.35" style="width:100%"></label></div>
+  <div class="row" id="pact" hidden><button id="psh">Partager mon portrait</button><button class="alt" id="pre">Changer de photo</button></div><p class="small" id="pmsg" style="margin:0"></p>
   <button class="alt" id="pb">Retour au diplôme</button></section>`;
   $('#pb').onclick=cert;$('#pre').onclick=()=>$('#pf').click();
   $('#pf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const img=await loadImg(u);await presReveal(img,name)}catch(err){$('#pmsg').textContent='Impossible de lire cette image. Essayez une autre photo.'}};
@@ -1215,15 +1223,22 @@ async function presReveal(img,name){
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))])}catch(e){}
   const sheep=await sheepImg().catch(()=>null);
   const before=presCanvas((x,X,Y,W,H)=>{x.fillStyle='#bcd6ff';x.fillRect(X,Y,W,H);if(sheep)x.drawImage(sheep,X+W*.1,Y+H*.18,W*.8,W*.8)},name);
-  const after=presCanvas(coverDraw(img),name);
+  const o={z:1,fx:.5,fy:.35};if(presReveal.preset)Object.assign(o,presReveal.preset);
+  const after=presCanvas(coverDraw(img,o),name);
   const st=$('#stage');st.innerHTML=`<div class="morph"><img class="m-before" alt=""><div class="swirl"></div><img class="m-after" alt="Votre portrait de président·e devant l'Élysée"><div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${2.2+(i%10)*.08}s;background:${['#1f3fbf','#fff','#e0283a','#f5c542'][i%4]}"></i>`).join('')}</div></div>`;
   st.querySelector('.m-before').src=before.toDataURL('image/jpeg',.9);
   const blob=await new Promise(r=>after.toBlob(r,'image/jpeg',.92));const url=URL.createObjectURL(blob);st.querySelector('.m-after').src=url;
   st.querySelector('.morph').classList.add('go');setTimeout(()=>{finale()},2100);
   $('#pact').hidden=false;
-  const file=new File([blob],'president-direction-55.jpg',{type:'image/jpeg'}),txt=`Je suis Président·e du jeu sur Direction 55 ! Prenez la route du 55 vous aussi : ${location.href.split('#')[0]}`;
+  let file=new File([blob],'president-direction-55.jpg',{type:'image/jpeg'}),cur=url;
+  /* Réglages : on redessine le portrait final à chaque mouvement de curseur */
+  const adj=$('#adj');adj.hidden=false;$('#az').value=o.z;$('#ax').value=o.fx;$('#ay').value=o.fy;let busy=0;
+  const redraw=()=>{if(busy)return;busy=1;requestAnimationFrame(()=>{o.z=+$('#az').value;o.fx=+$('#ax').value;o.fy=+$('#ay').value;const c=presCanvas(coverDraw(img,o),name);
+    c.toBlob(b=>{busy=0;if(!b)return;URL.revokeObjectURL(cur);cur=URL.createObjectURL(b);const m=st.querySelector('.m-after');m.src=cur;st.querySelector('.morph').classList.add('done');file=new File([b],'president-direction-55.jpg',{type:'image/jpeg'})},'image/jpeg',.92)})};
+  ['az','ax','ay'].forEach(id=>$('#'+id).oninput=redraw);
+  const txt=`Je suis Président·e du jeu sur Direction 55 ! Prenez la route du 55 vous aussi : ${location.href.split('#')[0]}`;
   $('#psh').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
-    const a=document.createElement('a');a.href=url;a.download='president-direction-55.jpg';document.body.append(a);a.click();a.remove();$('#pmsg').textContent='Image enregistrée. Sur téléphone : appui long sur l\'image pour la sauver.'};
+    const a=document.createElement('a');a.href=cur;a.download='president-direction-55.jpg';document.body.append(a);a.click();a.remove();$('#pmsg').textContent='Image enregistrée. Sur téléphone : appui long sur l\'image pour la sauver.'};
 }
 function cert(){
   clearInterval(timer);scrollTo(0,0);finale();
