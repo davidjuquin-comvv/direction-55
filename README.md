@@ -49,3 +49,7 @@ Les portraits de `portraits/` sont des versions détourées et retouchées en ef
 ## Jeu en salle
 
 Les parties à plusieurs passent par le relais MQTT public broker.emqx.io, avec la bibliothèque [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.4 (licence MIT), copiée dans `lib/mqtt.min.js`.
+
+## Polices
+
+Archivo, Inter, Lilita One et Nunito (Google Fonts), sous licence SIL Open Font License 1.1, hébergées avec le jeu dans `fonts/`.
