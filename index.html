@@ -63,6 +63,8 @@ svg{width:100%;height:auto;display:block}
 @keyframes up{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.splash *{animation:none!important}}
 .top .num{white-space:nowrap}
+#tb.hurry{background:#e0283a!important;animation:hurry .5s ease-in-out infinite alternate}
+@keyframes hurry{to{opacity:.45}}
 @media (max-width:860px){.hero .biglogo{order:-1;max-width:240px!important;margin:0 auto 4px}}
 .tag{display:inline-block;margin-bottom:4px;font:800 13px Archivo,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:3px 8px;margin-right:8px}
 .bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-bottom:8px}
@@ -131,6 +133,8 @@ svg{width:100%;height:auto;display:block}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .album div{border-radius:12px;padding:12px;background:var(--blue);color:#fff;min-height:84px}
 .expl.pic{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
+.album .get{cursor:pointer;outline:2px dashed #f5c542;outline-offset:-4px}
+.album .get u{color:#f5c542;text-decoration:none;font-weight:800}
 .album div img.ph{width:72px;height:72px;margin-bottom:8px;display:block}
 .expl.pic>img.ph{width:64px;height:64px}
 .cred{list-style:none;margin:0;padding:0;display:grid;gap:10px}.cred li{display:flex;gap:12px;align-items:center}.cred img{flex:none}.cred small{display:block;opacity:.85}.cred a{color:#fff}
@@ -423,7 +427,8 @@ function build(mode){
 function mix(q,w,o){return[q[0],w[0],q[1],o[0],q[2],w[1],q[3],o[1],w[2],q[4]]}
 function start(mode){st={mode,qs:build(mode),i:0,score:0,ok:0};ask()}
 function head(label){if(st.mode==='solo')return soloHead(label);const n=st.qs.length;return`<div class="top"><span><span class="tag">${label}</span>Manche ${st.i+1} / ${n}</span><span class="num" id="sc">${st.score} pts</span></div><div class="bar"><i style="width:${st.i/n*100}%"></i></div>`}
-function runTimer(sec,tick,out){const t0=performance.now(),tb=$('#tb');clearInterval(timer);timer=setInterval(()=>{const el=(performance.now()-t0)/1000;tb.style.width=Math.max(0,1-el/sec)*100+'%';tick&&tick(el);if(el>=sec)out()},100);return t0}
+function tic(n){try{const ac=audioCtx();if(!ac)return;if(ac.state!=='running')ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=n===1?1320:880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+(n===1?0.22:0.09));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.25)}catch(e){}}
+function runTimer(sec,tick,out){const t0=performance.now(),tb=$('#tb');let last=99;tb.classList.remove('hurry');clearInterval(timer);timer=setInterval(()=>{const el=(performance.now()-t0)/1000;tb.style.width=Math.max(0,1-el/sec)*100+'%';const rem=Math.ceil(sec-el);if(rem<=4&&rem>0&&rem<last){last=rem;tb.classList.add('hurry');tic(rem)}tick&&tick(el);if(el>=sec)out()},100);return t0}
 function ask(){
   const q=st.qs[st.i];
   if(q.t==='qcm'){
@@ -580,7 +585,89 @@ const CROSS=[
 ["Dans l'ordre chronologique",[["Abolition de la peine de mort","1981"],["La France championne du monde de football","1998"],["Référendum sur le quinquennat","2000"],["Élection d'Emmanuel Macron","2017"]],""],
 ["Du plus grand nombre de membres au plus petit",[["Assemblée nationale","577 députés"],["Sénat","348 sénateurs"],["Députés européens élus en France","81"],["Conseil constitutionnel","9 membres nommés"]],""]
 ];
+
+/* ---------- Banques supplémentaires (mode solo) : [question, options, bonne réponse, anecdote] ---------- */
+const QR_SYM=[
+["Dans quel ordre sont les couleurs du drapeau, en partant du mât ?",["Bleu, blanc, rouge","Rouge, blanc, bleu","Blanc, bleu, rouge","Ça dépend du vent"],0,"Bleu, blanc, rouge. Le bleu est toujours côté mât."],
+["Comment s'appelle la figure féminine qui symbolise la République ?",["Jeanne","Marianne","Clémentine","Brigitte"],1,"Marianne. Son buste trône dans toutes les mairies, et son profil figure sur les timbres et le logo de l'État."],
+["Quel animal est un symbole de la France ?",["Le lion","L'aigle","Le coq","Le mouton (bientôt)"],2,"Le coq, à cause du jeu de mots latin : gallus veut dire à la fois « coq » et « Gaulois »."],
+["Où travaille le Premier ministre ?",["À l'hôtel de Matignon","Au palais de l'Élysée","Au palais Bourbon","À Bercy"],0,"À l'hôtel de Matignon, rue de Varenne à Paris. D'où l'expression « entrer à Matignon »."],
+["Qui nomme le Premier ministre ?",["Les députés","Le président de la République","Le Sénat","Les Français par référendum"],1,"Le président de la République (article 8 de la Constitution). Il ne peut pas le renvoyer seul : c'est le Premier ministre qui présente sa démission."],
+["Combien de membres nommés compte le Conseil constitutionnel ?",["5","9","12","27"],1,"9 membres nommés pour 9 ans : 3 par le président de la République, 3 par le président de l'Assemblée, 3 par le président du Sénat."],
+["Pour combien d'années les sénateurs sont-ils élus ?",["4 ans","5 ans","6 ans","À vie"],2,"6 ans, et le Sénat est renouvelé par moitié tous les 3 ans. Les sénateurs sont élus par des grands électeurs, surtout des élus locaux."],
+["Qui préside le Conseil des ministres ?",["Le Premier ministre","Le président de la République","Le président du Sénat","Le ministre le plus âgé"],1,"Le président de la République, en général le mercredi matin à l'Élysée."],
+["Qui peut dissoudre l'Assemblée nationale ?",["Le Premier ministre","Le président du Sénat","Le président de la République","Le Conseil constitutionnel"],2,"Le président de la République (article 12). Après une dissolution, il doit attendre un an avant d'en prononcer une nouvelle."],
+["Quelle est la résidence d'été officielle du président ?",["Le fort de Brégançon","Le château de Chambord","La villa Médicis","Le Mont-Saint-Michel"],0,"Le fort de Brégançon, dans le Var, résidence officielle depuis 1968."],
+["Quand la Constitution de la Ve République a-t-elle été promulguée ?",["Le 14 juillet 1958","Le 4 octobre 1958","Le 1er janvier 1959","Le 8 mai 1945"],1,"Le 4 octobre 1958, après son approbation par référendum le 28 septembre."],
+["Quel article de la Constitution donne des pouvoirs exceptionnels au président en cas de crise grave ?",["L'article 1er","L'article 16","L'article 49.3","L'article 89"],1,"L'article 16. Il n'a été utilisé qu'une fois, par de Gaulle en 1961, après le putsch des généraux à Alger."],
+["Quel est le premier article de la Constitution ?",["La France est une République indivisible, laïque, démocratique et sociale","Le président est le chef des armées","La langue de la République est le français","Paris est la capitale"],0,"« La France est une République indivisible, laïque, démocratique et sociale. » La langue française, c'est l'article 2."],
+["Combien de régions compte la France métropolitaine depuis 2016 ?",["13","18","22","101"],0,"13 régions en métropole, Corse comprise, depuis la réforme de 2016. Avec l'outre-mer, cela fait 18."]
+];
+const QR_DATES=[
+["En quelle année a eu lieu la prise de la Bastille ?",["1515","1789","1848","1914"],1,"Le 14 juillet 1789. Elle est devenue le symbole de la Révolution française."],
+["En quelle année la Déclaration des droits de l'homme et du citoyen est-elle adoptée ?",["1789","1804","1905","1948"],0,"Le 26 août 1789. Elle fait toujours partie de notre bloc de constitutionnalité."],
+["En quelle année la Ire République est-elle proclamée ?",["1789","1792","1815","1870"],1,"En septembre 1792, après la chute de la monarchie."],
+["En quelle année l'esclavage est-il définitivement aboli en France ?",["1794","1848","1905","1946"],1,"En 1848, par un décret porté par Victor Schœlcher. Une première abolition de 1794 avait été annulée par Bonaparte en 1802."],
+["Depuis quelle année les hommes votent-ils au suffrage universel en France ?",["1789","1848","1871","1944"],1,"Depuis 1848. Les femmes devront attendre presque un siècle, jusqu'en 1944."],
+["De quand datent les lois Jules Ferry sur l'école gratuite, laïque et obligatoire ?",["1789-1790","1881-1882","1905-1906","1958-1959"],1,"1881-1882 : l'école primaire devient gratuite, obligatoire de 6 à 13 ans, et laïque."],
+["En quelle année est votée la loi de séparation des Églises et de l'État ?",["1789","1882","1905","1958"],2,"Le 9 décembre 1905. C'est le pilier de la laïcité à la française."],
+["En quelle année la loi Veil légalise-t-elle l'IVG ?",["1968","1975","1981","1995"],1,"En 1975, défendue à l'Assemblée par Simone Veil, alors ministre de la Santé."],
+["En quelle année la liberté de recourir à l'IVG est-elle inscrite dans la Constitution ?",["2004","2013","2022","2024"],3,"En mars 2024 : la France devient le premier pays au monde à l'inscrire dans sa Constitution."],
+["Depuis quand paie-t-on en euros (pièces et billets) ?",["1992","1999","2002","2008"],2,"Depuis le 1er janvier 2002. L'euro existait déjà depuis 1999, mais seulement pour les virements."],
+["En quelle année le mariage est-il ouvert aux couples de même sexe ?",["1999","2005","2013","2019"],2,"En 2013. Le PACS, lui, date de 1999."],
+["En quelle année naît la Ve République ?",["1946","1958","1962","1968"],1,"En 1958. La IVe République avait duré de 1946 à 1958."]
+];
+const QP_BASE=[
+["Que faut-il pour être élu dès le premier tour ?",["Arriver en tête","Plus de 50 % des suffrages exprimés","Plus de 50 % des inscrits","Le soutien de 500 maires"],1,"La majorité absolue des suffrages exprimés. Sous la Ve République, aucun candidat n'y est jamais parvenu."],
+["Combien de présidents ont été élus dès le premier tour au suffrage universel ?",["Aucun","Un seul : de Gaulle","Deux","Trois"],0,"Aucun ! Même de Gaulle a été mis en ballottage en 1965 face à François Mitterrand."],
+["Combien de temps sépare les deux tours ?",["Une semaine","Deux semaines","Un mois","Le temps d'un débat"],1,"Deux semaines : le second tour a lieu le quatorzième jour après le premier."],
+["Combien de mandats consécutifs un président peut-il faire ?",["Un seul","Deux","Trois","Autant qu'il veut"],1,"Deux mandats consécutifs au maximum, depuis la révision de la Constitution de 2008."],
+["Qui proclame les résultats officiels de l'élection présidentielle ?",["Le ministère de l'Intérieur","Le Conseil constitutionnel","Le Sénat","La télévision à 20 heures"],1,"Le Conseil constitutionnel. Les estimations de 20 heures ne sont que des projections."],
+["Combien de temps durait le mandat présidentiel avant le quinquennat ?",["5 ans","6 ans","7 ans","9 ans"],2,"7 ans : c'était le septennat. Le dernier président élu pour 7 ans est Jacques Chirac, en 1995."],
+["Les votes blancs comptent-ils dans les suffrages exprimés ?",["Oui","Non","Seulement au second tour","Seulement s'ils sont signés"],1,"Non. Depuis 2014, ils sont décomptés à part, mais ils n'entrent pas dans le calcul des pourcentages."],
+["Combien de candidats peuvent se présenter au second tour ?",["Deux","Trois","Quatre","Tous ceux qui ont plus de 10 %"],0,"Deux seulement : les deux premiers du premier tour, sauf désistement."],
+["Où se déroule la cérémonie d'investiture du président élu ?",["À l'Assemblée nationale","Au palais de l'Élysée","À Versailles","Sur les Champs-Élysées"],1,"Au palais de l'Élysée. Le président du Conseil constitutionnel y proclame officiellement les résultats."]
+];
+const QP_REC=[
+["Qui est le plus jeune président élu de la Ve République ?",["Valéry Giscard d'Estaing","Nicolas Sarkozy","Emmanuel Macron","Gabriel Attal"],2,"Emmanuel Macron, élu en 2017 à 39 ans. Le précédent record était Giscard, 48 ans en 1974."],
+["Qui affronte Jacques Chirac au second tour de 2002 ?",["Lionel Jospin","Jean-Marie Le Pen","François Bayrou","Arlette Laguiller"],1,"Jean-Marie Le Pen. L'élimination de Lionel Jospin au premier tour, le 21 avril 2002, fait l'effet d'un séisme."],
+["Qui est la première femme qualifiée au second tour d'une présidentielle ?",["Arlette Laguiller","Ségolène Royal","Marine Le Pen","Édith Cresson"],1,"Ségolène Royal, en 2007, face à Nicolas Sarkozy. Édith Cresson, elle, a été la première femme Premier ministre (1991)."],
+["Combien de candidats au premier tour de 2002, un record ?",["8","12","16","23"],2,"16 candidats ! En 2022, ils étaient 12."],
+["Qui Jacques Chirac bat-il au second tour de 1995 ?",["François Mitterrand","Lionel Jospin","Édouard Balladur","Jean-Marie Le Pen"],1,"Lionel Jospin, avec 52,64 % des voix. Édouard Balladur, son rival de droite, avait été éliminé au premier tour."],
+["Avec quel score François Mitterrand est-il élu en 1981 ?",["50,81 %","51,76 %","54,02 %","58,55 %"],1,"51,76 % face à Valéry Giscard d'Estaing, le président sortant."],
+["Pourquoi Charles de Gaulle quitte-t-il l'Élysée en 1969 ?",["Il est battu à l'élection","Il démissionne après un référendum perdu","Il meurt en fonctions","Il part à la retraite à 70 ans"],1,"Il démissionne après l'échec du référendum du 27 avril 1969 sur les régions et le Sénat."],
+["En quelle année Emmanuel Macron et Marine Le Pen s'affrontent-ils au second tour pour la deuxième fois ?",["2017","2020","2022","Jamais deux fois"],2,"En 2022, après 2017. Emmanuel Macron l'emporte avec 58,55 %, contre 66,10 % cinq ans plus tôt."]
+];
+const QPRES=[
+["Quel président a lancé la célèbre anaphore « Moi président de la République… » ?",["Nicolas Sarkozy","François Hollande","Emmanuel Macron","Jacques Chirac"],1,"François Hollande, lors du débat d'entre-deux-tours de 2012 face à Nicolas Sarkozy."],
+["Quel président a dit « Je vous ai compris ! » à Alger, en 1958 ?",["Charles de Gaulle","Georges Pompidou","René Coty","François Mitterrand"],0,"Charles de Gaulle, le 4 juin 1958, devant la foule rassemblée à Alger."],
+["Sous quel président la pyramide du Louvre a-t-elle été construite ?",["Valéry Giscard d'Estaing","François Mitterrand","Jacques Chirac","Nicolas Sarkozy"],1,"François Mitterrand, dans le cadre de ses « grands travaux ». Elle est inaugurée en 1989."],
+["Le centre d'art moderne de Beaubourg porte le nom de quel président ?",["De Gaulle","Pompidou","Mitterrand","Chirac"],1,"Georges Pompidou, qui l'a voulu. Il meurt avant son ouverture, en 1977."],
+["Quel président a été maire de Tulle, en Corrèze ?",["Jacques Chirac","François Hollande","Valéry Giscard d'Estaing","François Mitterrand"],1,"François Hollande, maire de Tulle de 2001 à 2008. Jacques Chirac était lui aussi élu de Corrèze."],
+["Quel mouvement Emmanuel Macron fonde-t-il en 2016 ?",["En Marche !","Les Républicains","Horizons","La République en action"],0,"En Marche !, lancé en avril 2016 à Amiens, sa ville natale. Il devient Renaissance en 2022."],
+["Quel président a dit « Notre maison brûle et nous regardons ailleurs » ?",["Jacques Chirac","Emmanuel Macron","Nicolas Sarkozy","Valéry Giscard d'Estaing"],0,"Jacques Chirac, en 2002, au Sommet de la Terre de Johannesburg, pour alerter sur le climat."],
+["Quel parti Jacques Chirac fonde-t-il en 1976 ?",["L'UDF","Le RPR","L'UMP","Les Républicains"],1,"Le Rassemblement pour la République (RPR). L'UMP lui succède en 2002, puis Les Républicains en 2015."]
+];
+const QC2=[
+["Quelle est la date du premier tour de la présidentielle 2027 ?",["Le 11 avril 2027","Le 18 avril 2027","Le 2 mai 2027","Le 14 juillet 2027"],1,"Le dimanche 18 avril 2027. Le second tour est prévu le 2 mai."],
+["Emmanuel Macron peut-il se représenter en 2027 ?",["Oui","Non","Seulement avec 1 000 parrainages","Seulement par référendum"],1,"Non : il a déjà fait deux mandats consécutifs, le maximum autorisé depuis 2008."],
+["Quel parti Raphaël Glucksmann a-t-il cofondé ?",["Place publique","Génération écologie","Horizons","Reconquête"],0,"Place publique, en 2018. Il a mené la liste PS-Place publique aux européennes de 2019 et de 2024."],
+["Quel parti Nicolas Dupont-Aignan préside-t-il ?",["Les Patriotes","Debout la France","Lutte ouvrière","Horizons"],1,"Debout la France, qu'il a fondé en 2008 sous le nom de Debout la République."],
+["Quel parti Édouard Philippe a-t-il fondé en 2021 ?",["Renaissance","Horizons","En Marche !","Place publique"],1,"Horizons, fondé en octobre 2021 au Havre."],
+["De quel parti Nathalie Arthaud est-elle la porte-parole ?",["Le Parti communiste","Lutte ouvrière","Le NPA","La France insoumise"],1,"Lutte ouvrière, après Arlette Laguiller, candidate six fois à la présidentielle."],
+["Dominique de Villepin s'est rendu célèbre en 2003 par un discours à l'ONU. Contre quoi ?",["La guerre en Irak","Le Brexit","La guerre en Afghanistan","L'euro"],0,"Contre l'intervention en Irak voulue par les États-Unis, le 14 février 2003, au Conseil de sécurité."],
+["Combien de titres olympiques Teddy Riner a-t-il remportés ?",["Deux","Trois","Cinq","Dix"],2,"Cinq : en individuel en 2012, 2016 et 2024, et par équipes en 2021 et 2024."]
+];
+const CROSS2=[
+["Dans l'ordre chronologique",[["Appel du 18 juin","1940"],["Naissance de la Ve République","1958"],["Mai 68","1968"],["Chute du mur de Berlin","1989"]],""],
+["Dans l'ordre chronologique",[["Prise de la Bastille","1789"],["Abolition de l'esclavage","1848"],["Séparation des Églises et de l'État","1905"],["Droit de vote des femmes","1944"]],""],
+["Dans l'ordre chronologique",[["Traité de Maastricht","1992"],["Euro en poche","2002"],["Mariage pour tous","2013"],["IVG dans la Constitution","2024"]],""],
+["Du plus âgé au plus jeune",[["Jean-Luc Mélenchon","né en 1951"],["Marine Le Pen","née en 1968"],["Raphaël Glucksmann","né en 1979"],["Gabriel Attal","né en 1989"]],""],
+["De la ville la plus peuplée à la moins peuplée",[["Paris","environ 2,1 millions"],["Marseille","environ 870 000"],["Lille","environ 235 000"],["Le Havre","environ 165 000"]],"Populations municipales arrondies : les écarts sont assez grands pour que l'ordre ne fasse aucun doute."]
+];
 const ALLC=CAND.length+MINI.length;
+const BONUS_LV={"Florian Philippot":0,"David Lisnard":1,"Francis Lalanne":3,"Delphine Batho":4,"Fabien Roussel":6,"Anasse Kazib":8,"Juan Branco":9};
+const cardLv=n=>n in BONUS_LV?BONUS_LV[n]:(CAND.findIndex(p=>p.n===n)<7?6:7);
 const mkQcm=q=>({t:'qcm',q:q[0],o:shuffle(q[1].map((t,i)=>({t,c:i===q[2]}))),e:q[3]});
 const mkMini=m=>({t:'qcm',q:m[1],o:shuffle(m[2].map((t,i)=>({t,c:i===m[3]}))),e:m[4],card:m[0],bonus:1});
 const mkWho=(p,pool,card)=>({t:'who',c:p.c,o:shuffle([p,...shuffle(pool.filter(x=>x!==p)).slice(0,3)]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`,card:card?p.n:null});
@@ -588,17 +675,27 @@ const mkOrd=(r,people)=>{const pool=shuffle(people.filter(p=>r.k(p)!=null)),item
   const sorted=items.slice().sort((a,b)=>(r.k(a)<r.k(b)?-1:1)*(r.asc?1:-1));return{t:'order',q:r.q,items:shuffle(items).map(p=>({t:p.n,l:r.lab(p)})),sol:sorted.map(p=>p.n)}};
 const mkCross=c=>({t:'order',q:c[0],items:shuffle(c[1].map(([t,l])=>({t,l}))),sol:c[1].map(x=>x[0]),note:c[2]});
 const withBonus=(steps,names)=>{const out=steps.slice();names.forEach(nm=>{const m=MINI.find(x=>x[0]===nm);out.splice(1+Math.floor(Math.random()*out.length),0,mkMini(m))});return out};
+
+/* Mémoire des questions déjà vues : on tire d'abord celles que le joueur n'a jamais eues, puis les plus anciennes. */
+const qid=x=>Array.isArray(x)?(typeof x[0]==='string'?x[0]:x[1]):(x.n||JSON.stringify(x).slice(0,80));
+function fresh(pool,n){
+  const seen=solo.seen||(solo.seen={});
+  const out=shuffle(pool).sort((a,b)=>(seen[qid(a)]||0)-(seen[qid(b)]||0)).slice(0,n);
+  const now=Date.now();out.forEach((x,i)=>seen[qid(x)]=now+i);
+  const keys=Object.keys(seen);if(keys.length>600)keys.sort((a,b)=>seen[a]-seen[b]).slice(0,keys.length-600).forEach(k=>delete seen[k]);
+  saveSolo();return out;
+}
 const LV=[
- {t:"Électeur",th:"La République : symboles et institutions",n:6,b:()=>withBonus(shuffle(QR.slice(0,5)).map(mkQcm),["Florian Philippot"])},
- {t:"Conseiller municipal",th:"La République : les grandes dates",n:5,b:()=>withBonus(shuffle(QR.slice(5)).map(mkQcm),["David Lisnard"])},
- {t:"Maire",th:"L'élection présidentielle : les bases",n:5,b:()=>shuffle(QP.slice(0,5)).map(mkQcm)},
- {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:6,b:()=>withBonus(shuffle(QP.slice(5)).map(mkQcm),["Francis Lalanne"])},
- {t:"Député",th:"Les présidents : qui suis-je ?",n:5,b:()=>withBonus(shuffle(PRES).slice(0,4).map(p=>mkWho(p,PRES)),["Delphine Batho"])},
- {t:"Sénateur",th:"Les présidents : les classements",n:4,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle(PRES).slice(0,2).map(p=>mkWho(p,PRES))]},
- {t:"Ministre",th:"Les candidats 2027 : première vague",n:8,b:()=>withBonus(CAND.slice(0,7).map(p=>mkWho(p,CAND,1)),["Fabien Roussel"])},
+ {t:"Électeur",th:"La République : symboles et institutions",n:6,b:()=>withBonus(fresh([...QR.slice(0,5),QR[7],...QR_SYM],5).map(mkQcm),["Florian Philippot"])},
+ {t:"Conseiller municipal",th:"La République : les grandes dates",n:5,b:()=>withBonus(fresh([QR[5],QR[6],QR[8],...QR_DATES],4).map(mkQcm),["David Lisnard"])},
+ {t:"Maire",th:"L'élection présidentielle : les bases",n:5,b:()=>fresh([...QP.slice(0,3),QP[5],...QP_BASE],5).map(mkQcm)},
+ {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:6,b:()=>withBonus(fresh([QP[3],QP[4],...QP.slice(6),...QP_REC],5).map(mkQcm),["Francis Lalanne"])},
+ {t:"Député",th:"Les présidents : qui suis-je ?",n:5,b:()=>withBonus(shuffle([...fresh(PRES,3).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)]),["Delphine Batho"])},
+ {t:"Sénateur",th:"Les présidents : les classements",n:4,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle([...fresh(PRES,1).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)])]},
+ {t:"Ministre",th:"Les candidats 2027 : première vague",n:8,b:()=>withBonus(shuffle(CAND.slice(0,7)).map(p=>mkWho(p,CAND,1)),["Fabien Roussel"])},
  {t:"Premier ministre",th:"Les candidats 2027 : seconde vague",n:6,b:()=>shuffle(CAND.slice(7)).map(p=>mkWho(p,CAND,1))},
- {t:"Candidat",th:"Spécial 2027 : le quiz",n:6,b:()=>withBonus(shuffle(QC).slice(0,5).map(mkQcm),["Anasse Kazib"])},
- {t:"Président",th:"Le grand mélange : classements croisés",n:6,b:()=>withBonus(shuffle(CROSS).map(mkCross),["Juan Branco"])}
+ {t:"Candidat",th:"Spécial 2027 : le quiz",n:6,b:()=>withBonus(fresh([...QC,...QC2],5).map(mkQcm),["Anasse Kazib"])},
+ {t:"Président",th:"Le grand mélange : classements croisés",n:6,b:()=>withBonus(fresh([...CROSS,...CROSS2],5).map(mkCross),["Juan Branco"])}
 ];
 const NL=LV.length;
 const TOTAL=LV.reduce((a,l)=>a+l.n,0);
@@ -632,7 +729,7 @@ function soloMap(){
     <button class="play" id="${fin?'cert':'play'}">${fin?'Mon titre':'Jouer'}</button>
   </div>
   <h2 style="font-size:28px">Mes cartes candidats</h2>
-  <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],'Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no"><b>?</b><small>À gagner</small></div>`).join('')}</div>
+  <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],'Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no${cardLv(n)<=solo.lvl?' get':''}" data-get="${cardLv(n)}"><b>?</b><small>À gagner au niveau ${cardLv(n)+1} · ${LV[cardLv(n)].t}${cardLv(n)<=solo.lvl?'<br><u>Touchez pour rejouer</u>':''}</small></div>`).join('')}</div>
   <p class="small" style="margin:0">Personnalités annoncées selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel. Votre progression reste sur cet appareil.</p>
   <div class="row"><button class="alt" id="back">Retour à l'accueil</button><button class="alt" id="reset">Recommencer la route</button><button class="alt" id="cred">Crédits photos</button></div></section>`;
   $('#cred').onclick=credits;
@@ -640,6 +737,7 @@ function soloMap(){
   if($('#play'))$('#play').onclick=()=>{nm();playLevel(cur)};
   app.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{nm();playLevel(+b.dataset.re)});
   if($('#cert'))$('#cert').onclick=cert;
+  app.querySelectorAll('.album .get').forEach(d=>d.onclick=()=>{nm();playLevel(+d.dataset.get)});
   $('#back').onclick=home;
   $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){solo={lvl:0,name:'',cards:[]};saveSolo();soloMap()}else{b.dataset.c=1;b.textContent='Confirmer : tout effacer'}};
 }
