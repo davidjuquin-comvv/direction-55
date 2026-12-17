@@ -883,7 +883,9 @@ function splash(next){
   const ready=()=>{state='ready';try{localStorage.setItem('d55-seen','1')}catch(e){}go.disabled=false;go.classList.remove('wait');bar.style.width='100%';txt.textContent='En route !'};
   const playing=dur=>{
     if(state==='ready')return;
-    state='playing';go.disabled=true;go.classList.add('wait');txt.textContent='♪ La Marseillaise…';
+    state='playing';
+    /* Habitués : l'hymne joue, mais « En route ! » reste disponible pour passer. */
+    if(back){go.disabled=false;go.classList.remove('wait');txt.textContent='♪ En route !'}else{go.disabled=true;go.classList.add('wait');txt.textContent='♪ La Marseillaise…'}
     bar.style.transition=`width ${dur}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='100%'));
     setTimeout(ready,dur*1000);
   };
@@ -897,11 +899,11 @@ function splash(next){
   const leave=()=>{muteHook=null;evs.forEach(t=>document.removeEventListener(t,onGesture,true));document.body.classList.remove('splash-on')};
   go.onclick=()=>{
     if(state==='idle')start();
-    else if(state==='ready'){if(anthemEl)anthemEl.pause();leave();next()}
+    else if(state==='ready'||(back&&state==='playing')){if(anthemEl)anthemEl.pause();leave();next()}
   };
   txt.textContent='🔊 Écouter l\'hymne';paintMute();
-  /* Dès la deuxième visite (ou son coupé), le bouton « En route ! » est tout de suite disponible. */
-  if(back||muted)ready();
+  /* Son coupé : le bouton « En route ! » est tout de suite disponible. Sinon l'hymne joue à chaque ouverture. */
+  if(muted)ready();
   muteHook=()=>{if(muted&&state!=='ready'){bar.style.transition='none';ready()}};
   /* Si le navigateur autorise le son sans geste, l'hymne démarre tout seul. */
   anthem('intro').then(d=>{if(state==='idle')playing(d)}).catch(()=>{});
