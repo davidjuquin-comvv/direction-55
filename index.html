@@ -190,16 +190,16 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
     <div>
       <div class="defi" id="defi" hidden></div>
       <h1>Prochain arrêt : le 55, rue du Faubourg-Saint-Honoré</h1>
-      <p class="lead">Le 55, c'est l'adresse de l'Élysée. Pour y arriver, il va falloir montrer tes connaissances générales. Alors en route… ou joue avec tes amis !</p>
-      <p style="margin:18px 0 8px;font-weight:700;font-family:'Lilita One',Archivo,sans-serif;font-size:20px">Partie défi : joue avec tes amis</p>
-      <p style="margin:0 0 10px">Une partie rapide, puis envoie-leur ton défi.</p>
+      <p class="lead">Le 55, c'est l'adresse de l'Élysée. Pour y arriver, il va falloir montrer vos connaissances générales. Alors en route… ou jouez avec vos amis !</p>
+      <p style="margin:18px 0 8px;font-weight:700;font-family:'Lilita One',Archivo,sans-serif;font-size:20px">Partie défi : jouez avec vos amis</p>
+      <p style="margin:0 0 10px">Une partie rapide, puis envoyez-leur votre défi.</p>
       <div class="modes">
         <button class="b" id="m-pres"><span>Les présidents</span><small>De Gaulle à Macron : les 8 présidents de la Ve République</small></button>
         <button id="m-2027"><span>Spécial 2027</span><small>Les personnalités annoncées pour la prochaine présidentielle</small></button>
       </div>
-      <p style="margin:22px 0 8px;font-weight:700;font-family:'Lilita One',Archivo,sans-serif;font-size:20px">Ou fais la route tout seul</p>
-      <button class="solo" id="m-solo"><span>Mode solo : la route du 55</span><small id="solo-sub">10 niveaux, 3 vies par niveau, d'électeur à président. Collectionne les candidats en chemin.</small></button>
-      <p style="margin:22px 0 0"><button class="alt" id="m-vote" style="width:100%;display:grid;gap:4px;text-align:left"><span>Préparer mon vote</span><small style="font-family:Nunito,sans-serif;font-weight:600;opacity:.85">En quelques clics, vérifie si tu es prêt à voter : inscription, procuration, papiers.</small></button></p>
+      <p style="margin:22px 0 8px;font-weight:700;font-family:'Lilita One',Archivo,sans-serif;font-size:20px">Ou faites la route en solo</p>
+      <button class="solo" id="m-solo"><span>Mode solo : la route du 55</span><small id="solo-sub">10 niveaux, 3 vies par niveau, d'électeur à président. Collectionnez les candidats en chemin.</small></button>
+      <p style="margin:22px 0 0"><button class="alt" id="m-vote" style="width:100%;display:grid;gap:4px;text-align:left"><span>Préparer mon vote</span><small style="font-family:Nunito,sans-serif;font-weight:600;opacity:.85">En quelques clics, vérifiez si vous êtes prêt à voter : inscription, procuration, papiers.</small></button></p>
       <div class="meta"><span>Score max 1 000 pts</span><span>3 types de manches</span><span>Uniquement des faits vérifiables</span></div>
     </div>
     <img class="biglogo" src="logo/logo-55.png" width="640" height="640" alt="Logo de Direction 55 : un mouton avec une écharpe tricolore devant l'Élysée, et le texte « Le 55, c'est moi ! Et si vous étiez président ? »" style="width:100%;max-width:460px;height:auto;justify-self:center">
@@ -209,27 +209,27 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
 <template id="vote">
   <section class="vote">
     <div class="row" style="justify-content:space-between"><h1>Prêt à voter en 2027 ?</h1><span class="prog" id="prog"></span></div>
-    <p class="lead" style="margin:0">Quatre vérifications pour ne pas rester à la porte du bureau de vote. Coche-les au fur et à mesure : elles restent enregistrées sur cet appareil.</p>
+    <p class="lead" style="margin:0">Quatre vérifications pour ne pas rester à la porte du bureau de vote. Cochez-les au fur et à mesure : elles restent enregistrées sur cet appareil.</p>
     <div class="dates" id="dates"></div>
     <ol class="steps">
       <li><input type="checkbox" id="c-ins" aria-label="Fait"><div><h3>Vérifier que je suis inscrit</h3>
-        <p>En deux minutes, le service officiel te dit si tu es inscrit et dans quel bureau voter.</p>
+        <p>En deux minutes, le service officiel vous dit si vous êtes inscrit et dans quel bureau voter.</p>
         <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/services-en-ligne-et-formulaires/ISE">Interroger ma situation électorale (service-public.fr)</a></p>
-        <p>Pas inscrit ? Fais-le en ligne ou en mairie <b>avant le 12 mars 2027</b>. Certaines situations particulières, comme une naturalisation récente, permettent de s'inscrire plus tard : vois sur service-public.fr.</p></div></li>
+        <p>Pas inscrit ? Faites-le en ligne ou en mairie <b>avant le 12 mars 2027</b>. Certaines situations particulières, comme une naturalisation récente, permettent de s'inscrire plus tard : voyez service-public.fr.</p></div></li>
       <li><input type="checkbox" id="c-proc" aria-label="Fait"><div><h3>Absent le jour J ? Donner une procuration</h3>
         <ul>
-          <li>Choisis un électeur de confiance. Il peut être inscrit dans une autre commune que toi, mais il votera dans <b>ton</b> bureau de vote.</li>
-          <li>Fais la demande sur <a href="https://www.maprocuration.gouv.fr">maprocuration.gouv.fr</a>. Il te faut son numéro national d'électeur et sa date de naissance (il les trouve sur sa carte électorale ou sur service-public.fr).</li>
-          <li>Avec une identité numérique certifiée France Identité, tout se fait en ligne. Sinon, valide la demande dans un commissariat, une gendarmerie ou un consulat.</li>
-          <li>Attends le courriel « Votre procuration a été validée ».</li>
+          <li>Choisissez un électeur de confiance. Il peut être inscrit dans une autre commune que vous, mais il votera dans <b>votre</b> bureau de vote.</li>
+          <li>Faites la demande sur <a href="https://www.maprocuration.gouv.fr">maprocuration.gouv.fr</a>. Il vous faut son numéro national d'électeur et sa date de naissance (il les trouve sur sa carte électorale ou sur service-public.fr).</li>
+          <li>Avec une identité numérique certifiée France Identité, tout se fait en ligne. Sinon, validez la demande dans un commissariat, une gendarmerie ou un consulat.</li>
+          <li>Attendez le courriel « Votre procuration a été validée ».</li>
         </ul>
-        <p>Une même personne ne peut porter qu'une seule procuration établie en France. Fais-la le plus tôt possible : elle peut valoir pour les deux tours.</p></div></li>
+        <p>Une même personne ne peut porter qu'une seule procuration établie en France. Faites-la le plus tôt possible : elle peut valoir pour les deux tours.</p></div></li>
       <li><input type="checkbox" id="c-id" aria-label="Fait"><div><h3>Préparer une pièce d'identité</h3>
         <p>Obligatoire dans les communes de 1 000 habitants et plus. Il faut l'original : photo, photocopie ou version sur téléphone refusées. L'application France Identité n'est pas acceptée.</p>
         <p>Par exemple : carte d'identité, passeport, permis de conduire, carte Vitale avec photo. <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1361">Voir la liste complète</a></p>
-        <p>La carte électorale n'est pas obligatoire, mais elle indique ton bureau de vote.</p></div></li>
+        <p>La carte électorale n'est pas obligatoire, mais elle indique votre bureau de vote.</p></div></li>
       <li><input type="checkbox" id="c-bur" aria-label="Fait"><div><h3>Repérer mon bureau et l'horaire</h3>
-        <p>L'adresse est sur ta carte électorale ou sur le service officiel de l'étape 1. Les bureaux ouvrent à 8 h et ferment à 19 h, jusqu'à 20 h dans certaines grandes villes : vérifie auprès de ta mairie.</p></div></li>
+        <p>L'adresse est sur votre carte électorale ou sur le service officiel de l'étape 1. Les bureaux ouvrent à 8 h et ferment à 19 h, jusqu'à 20 h dans certaines grandes villes : vérifiez auprès de votre mairie.</p></div></li>
     </ol>
     <p class="small" style="margin:0">Informations vérifiées sur service-public.fr et info.gouv.fr en décembre 2026. En cas de doute, la mairie fait foi.</p>
     <div class="row"><button id="v-play">Jouer au quiz</button><button class="alt" id="v-copy">Copier le rappel pour mes proches</button><span class="small" id="v-msg" style="margin:0"></span></div>
@@ -267,7 +267,7 @@ const CAND=[
 /* ---------- QCM : [question, options, index bonne réponse, anecdote] ---------- */
 const QP=[
 ["En quelle année les Français élisent-ils pour la première fois leur président au suffrage universel direct ?",["1958","1965","1981","Le jour où on a inventé les sondages"],1,"En décembre 1965. En 1958, de Gaulle avait été élu par un collège d'environ 80 000 grands électeurs."],
-["Combien de parrainages d'élus faut-il pour être candidat ?",["100","500","1 000","Un like de sa mère"],1,"500 signatures d'élus d'au moins 30 départements. Le savais-tu ? En 1965, il n'en fallait que 100."],
+["Combien de parrainages d'élus faut-il pour être candidat ?",["100","500","1 000","Un like de sa mère"],1,"500 signatures d'élus d'au moins 30 départements. Le saviez-vous ? En 1965, il n'en fallait que 100."],
 ["Depuis quelle élection le mandat présidentiel dure-t-il cinq ans ?",["1995","2002","2007","Depuis toujours, c'est écrit sur la porte"],1,"Le quinquennat est adopté par référendum en 2000 et s'applique pour la première fois en 2002."],
 ["Quel est le record de score au second tour ?",["58,55 %","66,10 %","82,21 %","99 %, comme dans certains pays…"],2,"Jacques Chirac, 82,21 % face à Jean-Marie Le Pen en 2002."],
 ["Quel président a passé le plus de temps à l'Élysée ?",["Charles de Gaulle","François Mitterrand","Jacques Chirac","Le chat de l'Élysée"],1,"François Mitterrand, 14 ans (1981-1995). Côté animaux, l'Élysée a surtout eu des chiens, comme Nemo, adopté par Emmanuel Macron en 2017."],
@@ -303,7 +303,7 @@ const ORD={
  ]
 };
 const GR=[[0,"Descendu au premier arrêt"],[300,"Coincé dans les bouchons"],[500,"Arrivé rue du Faubourg-Saint-Honoré"],[700,"Devant la grille du 55"],[900,"Bienvenue au 55 !"]];
-const YES=["Feu vert !","Ça roule !","Le 55 se rapproche.","Prochain arrêt : l'Élysée.","Le Conseil constitutionnel valide."],NO=["Feu rouge.","Demi-tour !","Tu as raté l'arrêt.","Bulletin nul.","Mauvaise sortie."];
+const YES=["Feu vert !","Ça roule !","Le 55 se rapproche.","Prochain arrêt : l'Élysée.","Le Conseil constitutionnel valide."],NO=["Feu rouge.","Demi-tour !","Vous avez raté l'arrêt.","Bulletin nul.","Mauvaise sortie."];
 const T=15,TW=21,N=10;
 const $=s=>document.querySelector(s),app=$('#app');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -333,9 +333,9 @@ function home(){
   clearInterval(timer);
   app.innerHTML='';app.append($('#home').content.cloneNode(true));showBest();
   const m=location.hash.match(/^#defi-(pres|2027)-(\d{1,4})$/);
-  if(m){const d=$('#defi');d.hidden=false;d.textContent=`Un ami te défie en mode ${m[1]==='pres'?'« Les présidents »':'« Spécial 2027 »'} : il a fait ${m[2]} points. Feras-tu mieux ?`}
+  if(m){const d=$('#defi');d.hidden=false;d.textContent=`Un ami vous défie en mode ${m[1]==='pres'?'« Les présidents »':'« Spécial 2027 »'} : il a fait ${m[2]} points. Ferez-vous mieux ?`}
   $('#m-vote').onclick=vote;$('#m-solo').onclick=soloMap;
-  if(solo.lvl>0)$('#solo-sub').textContent=solo.lvl>=NL?'Tu es Président·e du jeu ! Rejoue pour compléter ta collection.':`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. ${solo.cards.length} cartes candidats sur ${ALLC}.`;
+  if(solo.lvl>0)$('#solo-sub').textContent=solo.lvl>=NL?'Vous êtes Président·e du jeu ! Rejouez pour compléter votre collection.':`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. ${solo.cards.length} cartes candidats sur ${ALLC}.`;
   $('#m-pres').onclick=()=>start('pres');$('#m-2027').onclick=()=>start('cand');
 }
 /* construit une partie : 5 QCM, 3 « Qui suis-je ? », 2 classements */
@@ -362,13 +362,13 @@ function ask(){
     const choose=k=>{clearInterval(timer);const left=Math.max(0,T-(performance.now()-t0)/1000);const good=k>=0&&q.o[k].c;reveal(k);finish(good?50+Math.round(left/T*50):0,k<0,q.e)};
     bind(choose);
   }else if(q.t==='who'){
-    app.innerHTML=head('Qui suis-je\u00a0?')+`<div class="time"><i id="tb"></i></div><h2 class="q">Qui suis-je ? Moins il te faut d'indices, plus tu marques.</h2><ol class="clues">${q.c.map((c,i)=>`<li class="${i?'wait':''}">${c}</li>`).join('')}</ol><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
+    app.innerHTML=head('Qui suis-je\u00a0?')+`<div class="time"><i id="tb"></i></div><h2 class="q">Qui suis-je ? Moins il vous faut d'indices, plus vous marquez.</h2><ol class="clues">${q.c.map((c,i)=>`<li class="${i?'wait':''}">${c}</li>`).join('')}</ol><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
     let shown=1;const lis=app.querySelectorAll('.clues li');
     runTimer(TW,el=>{const n=Math.min(3,1+Math.floor(el/7));while(shown<n){lis[shown++].classList.remove('wait')}},()=>choose(-1));
     const choose=k=>{clearInterval(timer);lis.forEach(l=>l.classList.remove('wait'));const good=k>=0&&q.o[k].c;reveal(k);finish(good?[100,70,40][shown-1]:0,k<0,(good?`Trouvé avec ${shown} indice${shown>1?'s':''}. `:'')+q.e)};
     bind(choose);
   }else{
-    app.innerHTML=head('Classement')+`<div class="time"><i id="tb" style="width:100%"></i></div><h2 class="q">${q.q}</h2><p style="margin:-8px 0 16px">Touche les noms dans le bon ordre. Touche à nouveau pour annuler.</p><div class="opts">${q.items.map((o,k)=>`<button data-k="${k}"><span>·</span><div>${o.t}</div></button>`).join('')}</div><div class="row" style="margin-top:16px"><button id="ok" disabled>Valider mon classement</button></div><div id="after"></div>`;
+    app.innerHTML=head('Classement')+`<div class="time"><i id="tb" style="width:100%"></i></div><h2 class="q">${q.q}</h2><p style="margin:-8px 0 16px">Touchez les noms dans le bon ordre. Touchez à nouveau pour annuler.</p><div class="opts">${q.items.map((o,k)=>`<button data-k="${k}"><span>·</span><div>${o.t}</div></button>`).join('')}</div><div class="row" style="margin-top:16px"><button id="ok" disabled>Valider mon classement</button></div><div id="after"></div>`;
     const order=[],btns=[...app.querySelectorAll('.opts button')],okb=$('#ok');
     const paint=()=>{btns.forEach((b,k)=>{const p=order.indexOf(k);b.querySelector('span').textContent=p<0?'·':p+1;b.classList.toggle('pick',p>=0)});okb.disabled=order.length<btns.length};
     btns.forEach((b,k)=>b.onclick=()=>{const p=order.indexOf(k);p<0?order.push(k):order.splice(p,1);paint()});
@@ -386,9 +386,9 @@ function reveal(k){const q=st.qs[st.i];app.querySelectorAll('.opts button').forE
 function finish(pts,timeout,txt,perfect,abst){
   const good=perfect!==undefined?(st.mode==='solo'?pts>=75:perfect):pts>0,q=st.qs[st.i],n=st.qs.length;
   st.score+=pts;if(good)st.ok++;if(st.res)st.res[st.i]=good;if(st.mode!=='solo')$('#sc').textContent=st.score+' pts';
-  let card='';if(good&&q.card){card=q.card;const fresh=!solo.cards.includes(card);if(fresh){solo.cards.push(card);saveSolo()}card=(fresh?'Carte gagnée : ':'Carte déjà dans ta collection : ')+card+' !'}
+  let card='';if(good&&q.card){card=q.card;const fresh=!solo.cards.includes(card);if(fresh){solo.cards.push(card);saveSolo()}card=(fresh?'Carte gagnée : ':'Carte déjà dans votre collection : ')+card+' !'}
   if(st.mode==='solo'){const d=app.querySelectorAll('.dots i')[st.i];if(d)d.className=good?'ok':'ko';if(!good){st.lives--;const h=app.querySelector('.hearts');if(h)h.outerHTML=hearts()}}
-  const title=timeout||abst?'Tu t\'es abstenu.':(good?pick(YES):pts>0?'Pas mal, mais ça bouchonne.':pick(NO))+(pts?` +${pts} pts`:'');
+  const title=timeout||abst?'Vous vous êtes abstenu.':(good?pick(YES):pts>0?'Pas mal, mais ça bouchonne.':pick(NO))+(pts?` +${pts} pts`:'');
   const S=st.mode==='solo',over=S&&st.lives<=0;
   const who=q.card||(q.t==='who'&&q.o.find(o=>o.c).t)||'',pic=typeof avatar==='function'&&who?avatar(who,64):'';
   const a=$('#after');a.innerHTML=`<div class="expl${pic?' pic':''}">${pic}<div><b></b><span></span>${card?'<p class="won"></p>':''}</div></div><div class="row" style="margin-top:18px"><button id="nx">${over?'Plus de vies…':st.i+1<n?(S?'Étape suivante':'Manche suivante'):(S?'Fin du niveau':'Voir mon résultat')}</button></div>`;
@@ -405,12 +405,12 @@ function end(){
   <div class="big num">${s}</div><p style="margin:0">points sur 1 000, ${st.ok} manches parfaites sur ${st.qs.length}</p><div class="grade">${g}</div>
   <div class="share" id="sh"></div>
   <div class="row" style="margin-top:14px"><button id="cp">Copier mon défi</button><button class="alt" id="again">Rejouer</button><button class="alt" id="sw">Changer de mode</button></div>
-  <p class="small" id="cpmsg">Colle le texte sur tes réseaux : tes amis arriveront directement sur le défi.</p>
+  <p class="small" id="cpmsg">Collez le texte sur vos réseaux : vos amis arriveront directement sur le défi.</p>
   ${key==='cand'?'<p class="small">Personnalités annoncées ou pressenties selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel.</p>':''}</div>
   <ol class="ladder">${GR.slice().reverse().map(x=>`<li class="${x[1]===g?'on':''}"><span>${x[1]}</span><span>${x[0]} pts et +</span></li>`).join('')}</ol></section>`;
   $('#sh').textContent=txt;
   $('#again').onclick=()=>start(key);$('#sw').onclick=home;
-  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié ! À toi de faire le buzz.'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionne le texte ci-dessus.'}};
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié ! À vous de faire le buzz.'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
 }
 
 /* Avatars dessinés des personnalités : style kawaii, même traitement pour tous */
@@ -551,18 +551,18 @@ function soloMap(){
   const path=nodes.map((n,i)=>n+`<i class="lk${i<done?' on':''}"></i>`).join('')+`<span class="node goal${fin?'':' lockd'}" aria-label="L'Élysée">${flagSvg}</span>`;
   app.innerHTML=`<section style="display:grid;gap:22px">
   <div class="row" style="justify-content:space-between"><h1>La route du 55</h1><span class="pill">${solo.cards.length} / ${ALLC} cartes</span></div>
-  ${solo.name?'':`<label style="display:grid;gap:6px" for="pname">Ton nom de candidat, pour le titre final<input type="text" id="pname" maxlength="30" placeholder="Par exemple : Camille"></label>`}
+  ${solo.name?'':`<label style="display:grid;gap:6px" for="pname">Votre nom de candidat, pour le titre final<input type="text" id="pname" maxlength="30" placeholder="Par exemple : Camille"></label>`}
   <div class="panel">
     <span class="pill">${fin?'Bienvenue au 55 !':L.th}</span>
     <div class="path">${path}</div>
     <h2 style="font-size:clamp(26px,5vw,36px)">${fin?'Président·e du jeu':`Niveau ${cur+1} : ${L.t}`}</h2>
-    <p style="margin:0">${fin?'Tu as franchi les 10 niveaux. Touche un niveau doré pour le rejouer.':`${L.n} étapes · 3 vies · touche un niveau doré pour le rejouer`}</p>
+    <p style="margin:0">${fin?'Vous avez franchi les 10 niveaux. Touchez un niveau doré pour le rejouer.':`${L.n} étapes · 3 vies · touchez un niveau doré pour le rejouer`}</p>
     ${fin?'':`<div class="dots" style="justify-content:center;margin:0">${Array.from({length:L.n},()=>'<i></i>').join('')}</div>`}
     <button class="play" id="${fin?'cert':'play'}">${fin?'Mon titre':'Jouer'}</button>
   </div>
   <h2 style="font-size:28px">Mes cartes candidats</h2>
   <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],'Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no"><b>?</b><small>À gagner</small></div>`).join('')}</div>
-  <p class="small" style="margin:0">Personnalités annoncées selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel. Ta progression reste sur cet appareil.</p>
+  <p class="small" style="margin:0">Personnalités annoncées selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel. Votre progression reste sur cet appareil.</p>
   <div class="row"><button class="alt" id="back">Retour à l'accueil</button><button class="alt" id="reset">Recommencer la route</button><button class="alt" id="cred">Crédits photos</button></div></section>`;
   $('#cred').onclick=credits;
   const nm=()=>{const i=$('#pname');if(i&&i.value.trim()){solo.name=i.value.trim();saveSolo()}};
@@ -580,7 +580,7 @@ function levelEnd(){
   scrollTo(0,0);
   app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">Niveau ${st.lvl+1} · ${L.t}</p>
   <div class="big num">${st.ok}/${n}</div><div style="margin:4px 0 8px">${hearts()}</div><div class="grade">${pass?(st.lvl<NL-1?`Promu : ${LV[st.lvl+1].t} !`:''):'Recalé !'}</div>
-  <p>${pass?'Bien joué, la route du 55 continue.':'Plus de vies ! Les cartes gagnées sont gardées : retente ta chance.'}</p>
+  <p>${pass?'Bien joué, la route du 55 continue.':'Plus de vies ! Les cartes gagnées sont gardées : retentez votre chance.'}</p>
   <div class="row"><button id="go">${pass?'Niveau suivant':'Retenter le niveau'}</button><button class="alt" id="map">Voir la route</button></div></div>
   <svg viewBox="0 0 400 120" role="img" aria-label="Progression sur la route du 55"><rect x="10" y="56" width="380" height="8" rx="4" fill="var(--line)"/>${LV.map((l,k)=>`<circle cx="${22+k*36}" cy="60" r="14" fill="${k<solo.lvl?'#1f8a4c':k===st.lvl?'#e5283a':'#c9cde0'}"/><text x="${22+k*36}" y="65" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="13" fill="#fff">${k+1}</text>`).join('')}<rect x="356" y="38" width="40" height="44" rx="8" fill="#1b2a8a"/><text x="376" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="16" fill="#fff">55</text></svg></section>`;
   $('#go').onclick=()=>playLevel(pass?Math.min(st.lvl+1,NL-1):st.lvl);$('#map').onclick=soloMap;
@@ -615,7 +615,7 @@ function cert(){
   <div class="row"><button id="cp">Copier pour mes amis</button><button class="alt" id="jg">♪ Rejouer l'hymne</button><button class="alt" id="map">Voir ma route et mes cartes</button></div><p class="small" id="cpmsg" style="margin:0"></p></section>`;
   $('#cn').textContent=name;$('#sh').textContent=txt;
   $('#map').onclick=soloMap;$('#jg').onclick=jingle;
-  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionne le texte ci-dessus.'}};
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
 }
 $('#nav').onclick=vote;
 const route=()=>location.hash==='#voter'?vote():home();
