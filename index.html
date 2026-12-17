@@ -39,6 +39,17 @@ button:disabled{cursor:default}
 .meta{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:18px;font-size:14px;opacity:.8}
 svg{width:100%;height:auto;display:block}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-weight:600}
+.hero.solo-col{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}
+.splash{display:grid;justify-items:center;text-align:center;gap:16px;max-width:720px;margin:0 auto;padding-top:8px}
+.splash .splogo{width:min(78vw,340px);height:auto;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.splash h1{animation:up .6s .5s both}.splash .lead{animation:up .6s 1s both;margin:0}
+.splash #sp-go{position:relative;overflow:hidden;min-width:260px;animation:up .6s 1.5s both}
+.splash #sp-go.wait,.splash #sp-go:disabled{opacity:1;cursor:default;filter:saturate(.55) brightness(.9)}
+.splash #sp-go i{position:absolute;inset:0 auto 0 0;width:0;background:#ffffff33;pointer-events:none}
+.splash #sp-go span{position:relative}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.splash *{animation:none!important}}
 .top .num{white-space:nowrap}
 @media (max-width:860px){.hero .biglogo{order:-1;max-width:240px!important;margin:0 auto 4px}}
 .tag{display:inline-block;margin-bottom:4px;font:800 13px Archivo,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:3px 8px;margin-right:8px}
@@ -185,12 +196,19 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
 <body>
 <header><div class="row" style="gap:12px"><img src="logo/icone-55.png" alt="" width="38" height="38"><b>Direction 55</b></div><div class="row" style="gap:12px"><span id="best" style="font-weight:600;font-size:14px"></span><button class="navl" id="nav">Préparer mon vote</button></div></header>
 <main><div class="card" id="app"></div></main>
+<template id="splash">
+  <section class="splash">
+    <img class="splogo" src="logo/logo-55.png" width="640" height="640" alt="Logo de Direction 55 : un mouton avec une écharpe tricolore devant l'Élysée, et le texte « Le 55, c'est moi ! Et si vous étiez président ? »" style="width:100%;max-width:460px;height:auto;justify-self:center">
+    <h1>Prochain arrêt : le 55, rue du Faubourg-Saint-Honoré</h1>
+    <p class="lead">Le 55, c'est l'adresse de l'Élysée. Pour y arriver, il va falloir montrer vos connaissances générales. Alors en route… ou jouez avec vos amis !</p>
+    <button class="play" id="sp-go"><i id="sp-bar"></i><span id="sp-txt">🔊 Écouter l'hymne</span></button>
+  </section>
+</template>
 <template id="home">
-  <section class="hero">
+  <section class="hero solo-col">
     <div>
       <div class="defi" id="defi" hidden></div>
-      <h1>Prochain arrêt : le 55, rue du Faubourg-Saint-Honoré</h1>
-      <p class="lead">Le 55, c'est l'adresse de l'Élysée. Pour y arriver, il va falloir montrer vos connaissances générales. Alors en route… ou jouez avec vos amis !</p>
+      <h1>Choisissez votre partie</h1>
       <p style="margin:18px 0 8px;font-weight:700;font-family:'Lilita One',Archivo,sans-serif;font-size:20px">Partie défi : jouez avec vos amis</p>
       <p style="margin:0 0 10px">Une partie rapide, puis envoyez-leur votre défi.</p>
       <div class="modes">
@@ -202,7 +220,7 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
       <p style="margin:22px 0 0"><button class="alt" id="m-vote" style="width:100%;display:grid;gap:4px;text-align:left"><span>Préparer mon vote</span><small style="font-family:Nunito,sans-serif;font-weight:600;opacity:.85">En quelques clics, vérifiez si vous êtes prêt à voter : inscription, procuration, papiers.</small></button></p>
       <div class="meta"><span>Score max 1 000 pts</span><span>3 types de manches</span><span>Uniquement des faits vérifiables</span></div>
     </div>
-    <img class="biglogo" src="logo/logo-55.png" width="640" height="640" alt="Logo de Direction 55 : un mouton avec une écharpe tricolore devant l'Élysée, et le texte « Le 55, c'est moi ! Et si vous étiez président ? »" style="width:100%;max-width:460px;height:auto;justify-self:center">
+
 
   </section>
 </template>
@@ -325,7 +343,7 @@ function vote(){
   CK.forEach(id=>$('#'+id).onchange=e=>{done[id]=e.target.checked;try{localStorage.setItem('qcm-elysee-vote',JSON.stringify(done))}catch(err){}paint()});
   paint();
   $('#v-play').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);home()};
-  const txt="Présidentielle 2027 : 1er tour le 18 avril, 2nd tour le 2 mai. Inscription sur les listes avant le 12 mars. Vérifie ton inscription sur service-public.fr et, si tu es absent, fais ta procuration sur maprocuration.gouv.fr. N'oublie pas ta pièce d'identité !";
+  const txt="Présidentielle 2027 : 1er tour le 18 avril, 2nd tour le 2 mai. Inscription sur les listes avant le 12 mars. Vérifiez votre inscription sur service-public.fr et, si vous êtes absent, faites votre procuration sur maprocuration.gouv.fr. N'oubliez pas votre pièce d'identité !";
   $('#v-copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#v-msg').textContent='Copié !'}catch(e){$('#v-msg').textContent=txt}};
   scrollTo(0,0);
 }
@@ -400,7 +418,7 @@ function end(){
   if(rec){best[key]=s;try{localStorage.setItem('qcm-elysee-best2',JSON.stringify(best))}catch(e){}}
   const tagm=key==='pres'?'pres':'2027',name=key==='pres'?'Les présidents':'Spécial 2027';
   const url=location.href.split('#')[0]+'#defi-'+tagm+'-'+s;
-  const txt=`J'ai fait ${s} points sur Direction 55 (${name}) : je suis « ${g} ». Tu fais mieux ? ${url}`;
+  const txt=`J'ai fait ${s} points sur Direction 55 (${name}) : je suis « ${g} ». Ferez-vous mieux ? ${url}`;
   app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">Mode ${name}${rec?' : nouveau record !':''}</p>
   <div class="big num">${s}</div><p style="margin:0">points sur 1 000, ${st.ok} manches parfaites sur ${st.qs.length}</p><div class="grade">${g}</div>
   <div class="share" id="sh"></div>
@@ -586,14 +604,17 @@ function levelEnd(){
   $('#go').onclick=()=>playLevel(pass?Math.min(st.lvl+1,NL-1):st.lvl);$('#map').onclick=soloMap;
 }
 /* Jingle : les 10 premières notes de La Marseillaise (Rouget de Lisle, 1792, domaine public), joué en cuivres synthétiques. */
-function jingle(){
+function audioCtx(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;return jingle.ac||(jingle.ac=new C())}
+/* La Marseillaise (Rouget de Lisle, 1792, domaine public), en sol majeur, durées en temps. */
+const MARS_10=[[293.66,.75],[293.66,.25],[293.66,1],[392,1],[392,1],[440,1],[440,1],[587.33,2],[493.88,.75],[392,2.5]];
+const MARS_INTRO=[[293.66,.75],[293.66,.25],[293.66,1],[392,1],[392,1],[440,1],[440,1],[587.33,2],[493.88,.75],[392,.25],
+  [392,.75],[493.88,.25],[392,1],[329.63,1],[523.25,2],[440,.75],[369.99,.25],[392,3]];
+/* Joue une mélodie en cuivres synthétiques ; renvoie sa durée en secondes. */
+function jingle(mel=MARS_10){
   try{
-    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-    const ac=jingle.ac||(jingle.ac=new C());ac.resume&&ac.resume();
-    const D4=293.66,G4=392,A4=440,B4=493.88,D5=587.33,q=.36;
-    const mel=[[D4,.75],[D4,.25],[D4,1],[G4,1],[G4,1],[A4,1],[A4,1],[D5,2],[B4,.75],[G4,2.5]];
-    const out=ac.createGain();out.gain.value=.22;out.connect(ac.destination);
-    let t=ac.currentTime+.08;
+    const ac=audioCtx();if(!ac)return 0;ac.resume&&ac.resume();
+    const q=.38,out=ac.createGain();out.gain.value=.22;out.connect(ac.destination);
+    let t=ac.currentTime+.08;const t0=t;
     for(const[f,d]of mel){
       const len=d*q,o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
       o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f*1.003;
@@ -602,24 +623,49 @@ function jingle(){
       o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(out);
       o.start(t);o2.start(t);o.stop(t+len);o2.stop(t+len);t+=len;
     }
-  }catch(e){}
+    return t-t0+.1;
+  }catch(e){return 0}
+}
+/* Écran d'ouverture : logo, présentation et hymne. Un seul bouton : il lance l'hymne si le navigateur attend un geste,
+   se remplit pendant la musique, puis devient « En route ! » à la fin de l'hymne. */
+function splash(next){
+  clearInterval(timer);scrollTo(0,0);
+  app.innerHTML='';app.append($('#splash').content.cloneNode(true));
+  const go=$('#sp-go'),bar=$('#sp-bar'),txt=$('#sp-txt');
+  let state='idle';
+  const ready=()=>{state='ready';go.disabled=false;go.classList.remove('wait');bar.style.width='100%';txt.textContent='En route !'};
+  const run=()=>{
+    if(state!=='idle')return;state='playing';
+    const dur=jingle(MARS_INTRO)||0;
+    if(!dur){ready();return}
+    go.disabled=true;go.classList.add('wait');txt.textContent='♪ La Marseillaise…';
+    bar.style.transition=`width ${dur}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='100%'));
+    setTimeout(ready,dur*1000);
+  };
+  go.onclick=()=>{if(state==='idle')run();else if(state==='ready')next()};
+  const ac=audioCtx();
+  if(!ac){ready();return}
+  go.disabled=false;txt.textContent='🔊 Écouter l\'hymne';
+  if(ac.state==='running')run();
+  else ac.resume().then(()=>{if(ac.state==='running')run()}).catch(()=>{});
 }
 function cert(){
-  clearInterval(timer);scrollTo(0,0);jingle();
+  clearInterval(timer);scrollTo(0,0);jingle(MARS_10);
   const name=solo.name||'Candidat mystère';
-  const txt=`J'ai pris la route du 55 jusqu'au bout : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À ton tour ! ${location.href.split('#')[0]}`;
+  const txt=`J'ai pris la route du 55 jusqu'au bout : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À vous de jouer ! ${location.href.split('#')[0]}`;
   app.innerHTML=`<section style="display:grid;gap:18px"><div class="cert"><p style="margin:0;font-weight:600">Bienvenue au 55, rue du Faubourg-Saint-Honoré</p>
   <h1 style="margin-top:12px">Président·e du jeu</h1><div class="who" id="cn"></div>
   <p style="margin:0">a franchi les 10 niveaux, d'électeur à président, et rencontré ${solo.cards.length} candidats sur ${ALLC}.</p></div>
   <div class="share" id="sh"></div>
   <div class="row"><button id="cp">Copier pour mes amis</button><button class="alt" id="jg">♪ Rejouer l'hymne</button><button class="alt" id="map">Voir ma route et mes cartes</button></div><p class="small" id="cpmsg" style="margin:0"></p></section>`;
   $('#cn').textContent=name;$('#sh').textContent=txt;
-  $('#map').onclick=soloMap;$('#jg').onclick=jingle;
+  $('#map').onclick=soloMap;$('#jg').onclick=()=>jingle();
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
 }
 $('#nav').onclick=vote;
 const route=()=>location.hash==='#voter'?vote():home();
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);
+if(location.hash==='#voter')route();else splash(route);
 }
 </script>
 </body>
