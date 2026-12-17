@@ -416,7 +416,7 @@ function home(){
 /* construit une partie : 5 QCM, 3 « Qui suis-je ? », 2 classements */
 function build(mode){
   const people=mode==='pres'?PRES:CAND,bank=mode==='pres'?QP:QC;
-  const qcm=shuffle(bank).slice(0,5).map(q=>{const o=shuffle(q[1].map((t,i)=>({t,c:i===q[2]})));return{t:'qcm',q:q[0],o,e:q[3]}});
+  const qcm=shuffle([...shuffle(bank).slice(0,4),pick(QVOTE)]).map(q=>{const o=shuffle(q[1].map((t,i)=>({t,c:i===q[2]})));return{t:'qcm',q:q[0],o,e:q[3]}});
   const who=shuffle(people).slice(0,3).map(p=>{const others=shuffle(people.filter(x=>x!==p)).slice(0,3);return{t:'who',c:p.c,o:shuffle([p,...others]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`}});
   const ord=shuffle(ORD[mode==='pres'?'pres':'cand']).slice(0,2).map(r=>{
     const pool=shuffle(people.filter(p=>r.k(p)!=null));const items=[],seen=new Set();
@@ -667,6 +667,25 @@ const CROSS2=[
 ["Du plus âgé au plus jeune",[["Jean-Luc Mélenchon","né en 1951"],["Marine Le Pen","née en 1968"],["Raphaël Glucksmann","né en 1979"],["Gabriel Attal","né en 1989"]],""],
 ["De la ville la plus peuplée à la moins peuplée",[["Paris","environ 2,1 millions"],["Marseille","environ 870 000"],["Lille","environ 235 000"],["Le Havre","environ 165 000"]],"Populations municipales arrondies : les écarts sont assez grands pour que l'ordre ne fasse aucun doute."]
 ];
+/* ---------- Comment aller voter (faits issus de service-public.fr et info.gouv.fr, vérifiés en décembre 2026) ---------- */
+const QVOTE=[
+["Jusqu'à quand peut-on s'inscrire sur les listes électorales pour la présidentielle 2027 ?",["Le jour du vote","Le 12 mars 2027","Le 31 décembre 2026","Le 1er avril 2027"],1,"Jusqu'au 12 mars 2027, en ligne ou en mairie. Certaines situations, comme une naturalisation récente, permettent de s'inscrire plus tard. Tout est dans « Préparer votre vote »."],
+["À quel âge peut-on voter à la présidentielle ?",["16 ans","18 ans","21 ans","Dès qu'on a un avis sur tout"],1,"À 18 ans. Les jeunes recensés à 16 ans sont inscrits automatiquement : mieux vaut quand même vérifier sur service-public.fr."],
+["Comment savoir si vous êtes bien inscrit, et dans quel bureau voter ?",["En appelant l'Élysée","Sur service-public.fr, « Interroger sa situation électorale »","Il faut attendre le jour du vote","En demandant à son voisin"],1,"Le service « Interroger sa situation électorale » de service-public.fr vous le dit en deux minutes."],
+["Absent le jour du vote, que pouvez-vous faire ?",["Voter par courrier","Donner une procuration","Voter en ligne","Rien du tout"],1,"Donner une procuration à un électeur de confiance. Le vote par courrier n'existe plus en France, et le vote en ligne n'est pas possible à la présidentielle."],
+["Sur quel site fait-on sa demande de procuration ?",["maprocuration.gouv.fr","jevote.fr","elysee.fr","procuration-express.com"],0,"Sur maprocuration.gouv.fr. Il vous faut le numéro national d'électeur et la date de naissance de la personne à qui vous la donnez."],
+["La personne à qui vous donnez procuration doit-elle habiter votre commune ?",["Oui, obligatoirement","Non, mais elle votera dans votre bureau de vote","Non, elle votera dans le sien","Seulement si c'est un parent"],1,"Non : elle peut être inscrite ailleurs, mais elle devra se déplacer pour voter dans votre bureau de vote."],
+["Combien de procurations établies en France une même personne peut-elle porter ?",["Une seule","Deux","Cinq","Autant que d'amis"],0,"Une seule procuration établie en France par personne."],
+["Faut-il une pièce d'identité pour voter ?",["Jamais","Oui, dans les communes de 1 000 habitants et plus","Seulement au second tour","Seulement si on n'a pas sa carte électorale"],1,"Oui, dans les communes de 1 000 habitants et plus. Il faut l'original : une photo ou une photocopie est refusée."],
+["La carte électorale est-elle obligatoire pour voter ?",["Oui, sans elle on ne vote pas","Non, mais elle indique votre bureau de vote","Oui, mais seulement au premier tour","Non, elle sert de marque-page"],1,"Non. Elle est utile car elle indique votre bureau de vote, mais c'est la pièce d'identité qui compte."],
+["L'application France Identité sur votre téléphone suffit-elle comme pièce d'identité au bureau de vote ?",["Oui","Non","Seulement avec la batterie chargée","Seulement en ville"],1,"Non, elle n'est pas acceptée au bureau de vote. En revanche, elle permet de faire sa procuration entièrement en ligne."],
+["À quelle heure ouvrent les bureaux de vote ?",["6 h","8 h","10 h","Quand le président arrive"],1,"À 8 h. Ils ferment à 19 h, et jusqu'à 20 h dans certaines grandes villes : vérifiez auprès de votre mairie."],
+["Le passage par l'isoloir est-il obligatoire ?",["Oui","Non, c'est facultatif","Seulement pour les timides","Seulement au second tour"],0,"Oui : c'est la loi, pour garantir le secret du vote. Un électeur qui ne passe pas par l'isoloir ne peut pas voter."],
+["Qu'est-ce qui rend un bulletin nul ?",["Le plier en deux","Y écrire un mot ou une annotation","Le mettre dans l'enveloppe","Voter en fin de journée"],1,"Un bulletin annoté, déchiré ou accompagné d'un autre nom est nul. Le plier pour le mettre dans l'enveloppe, c'est normal."],
+["Après avoir glissé l'enveloppe dans l'urne, que faites-vous ?",["Vous signez la liste d'émargement","Vous criez « A voté ! » vous-même","Vous repartez avec votre bulletin","Vous attendez le résultat"],0,"Vous signez la liste d'émargement. C'est le président du bureau qui annonce « A voté ! »."],
+["Qui peut assister au dépouillement des votes ?",["Seulement le maire","Tout le monde, c'est public","Seulement les candidats","Personne, c'est secret"],1,"Tout le monde : le dépouillement est public. Vous pouvez même vous porter volontaire comme scrutateur."],
+["Un citoyen européen qui vit en France peut-il voter à la présidentielle ?",["Oui","Non, seulement aux municipales et aux européennes","Oui, s'il habite Paris","Seulement au second tour"],1,"Non : la présidentielle est réservée aux Français. Les citoyens européens peuvent voter aux municipales et aux européennes."]
+];
 const ALLC=CAND.length+MINI.length;
 const BONUS_INFO={"Florian Philippot":"Président des Patriotes, ancien vice-président du Front national","David Lisnard":"Maire de Cannes depuis 2014","Francis Lalanne":"Chanteur, auteur de « On se retrouvera » (1979)","Delphine Batho":"Ministre de l'Écologie en 2012-2013, députée des Deux-Sèvres","Fabien Roussel":"Secrétaire national du Parti communiste, candidat en 2022","Anasse Kazib":"Cheminot et syndicaliste, porte-parole de Révolution permanente","Juan Branco":"Avocat et essayiste, auteur de « Crépuscule » (2019)"};
 const BONUS_LV={"Florian Philippot":0,"David Lisnard":1,"Francis Lalanne":3,"Delphine Batho":4,"Fabien Roussel":6,"Anasse Kazib":8,"Juan Branco":9};
@@ -691,13 +710,13 @@ function fresh(pool,n){
 const LV=[
  {t:"Électeur",th:"La République : symboles et institutions",n:6,b:()=>withBonus(fresh([...QR.slice(0,5),QR[7],...QR_SYM],5).map(mkQcm),["Florian Philippot"])},
  {t:"Conseiller municipal",th:"La République : les grandes dates",n:5,b:()=>withBonus(fresh([QR[5],QR[6],QR[8],...QR_DATES],4).map(mkQcm),["David Lisnard"])},
- {t:"Maire",th:"L'élection présidentielle : les bases",n:5,b:()=>fresh([...QP.slice(0,3),QP[5],...QP_BASE],5).map(mkQcm)},
+ {t:"Maire",th:"L'élection présidentielle : les bases et comment voter",n:5,b:()=>shuffle([...fresh([...QP.slice(0,3),QP[5],...QP_BASE],3),...fresh(QVOTE,2)]).map(mkQcm)},
  {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:6,b:()=>withBonus(fresh([QP[3],QP[4],...QP.slice(6),...QP_REC],5).map(mkQcm),["Francis Lalanne"])},
  {t:"Député",th:"Les présidents : qui suis-je ?",n:5,b:()=>withBonus(shuffle([...fresh(PRES,3).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)]),["Delphine Batho"])},
  {t:"Sénateur",th:"Les présidents : les classements",n:4,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle([...fresh(PRES,1).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)])]},
  {t:"Ministre",th:"Les candidats 2027 : première vague",n:8,b:()=>withBonus(shuffle(CAND.slice(0,7)).map(p=>mkWho(p,CAND,1)),["Fabien Roussel"])},
  {t:"Premier ministre",th:"Les candidats 2027 : seconde vague",n:6,b:()=>shuffle(CAND.slice(7)).map(p=>mkWho(p,CAND,1))},
- {t:"Candidat",th:"Spécial 2027 : le quiz",n:6,b:()=>withBonus(fresh([...QC,...QC2],5).map(mkQcm),["Anasse Kazib"])},
+ {t:"Candidat",th:"Spécial 2027 : le quiz",n:6,b:()=>withBonus(shuffle([...fresh([...QC,...QC2],3),...fresh(QVOTE,2)]).map(mkQcm),["Anasse Kazib"])},
  {t:"Président",th:"Le grand mélange : classements croisés",n:6,b:()=>withBonus(fresh([...CROSS,...CROSS2],5).map(mkCross),["Juan Branco"])}
 ];
 const NL=LV.length;
