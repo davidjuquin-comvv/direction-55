@@ -45,3 +45,7 @@ Les portraits de `portraits/` sont des versions détourées et retouchées en ef
 | Fabien Roussel | NakaraZn Zouhaïr NAKARA | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File%3AFabien_Roussel_2022_%28cropped%29.jpg) |
 | Dominique de Villepin | Nicolas Richoffer | CC BY-SA 4.0 | [original](https://commons.wikimedia.org/wiki/File%3ADominique_de_Villepin_2010.jpg) |
 | Éric Zemmour | Anh De France | CC0 | [original](https://commons.wikimedia.org/wiki/File%3APortrait_d%27%C3%89ric_Zemmour%2C_avril_2022_%28cropped%29.jpg) |
+
+## Jeu en salle
+
+Les parties à plusieurs passent par le relais MQTT public broker.emqx.io, avec la bibliothèque [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.4 (licence MIT), copiée dans `lib/mqtt.min.js`.

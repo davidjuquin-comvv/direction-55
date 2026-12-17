@@ -38,6 +38,10 @@ button:disabled{cursor:default}
 .modes button.b{background:var(--blue)}
 .modes button.gold,.modes button.gold:hover{background:linear-gradient(#ffe27a,#e3a81b)!important;color:#14206b!important;box-shadow:0 5px 0 #8a5d00,0 10px 20px #0007}
 .modes button.gold small{color:#2a2200;opacity:1}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+.rank li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:#ffffff14;border:2px solid #ffffff22;font-weight:700}
+.rank li.me{border-color:#f5c542;background:#f5c54222}.rank small{color:#7ee2a0;font-weight:800}
+.podium li:first-child{background:linear-gradient(#ffe27a,#e3a81b);color:#14206b;font-size:20px}
 .sqs{display:flex;gap:8px;margin:6px 0 4px}.sqs i{width:34px;height:34px;border-radius:8px;background:#1f8a4c;border:2px solid #fff6}.sqs i.ko{background:#e0283a}
 .mute{min-width:40px;padding:6px 8px}
 header>.row:last-child{flex-wrap:nowrap}
@@ -281,6 +285,7 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
       <p class="hsub">Une partie rapide, puis envoyez votre défi à vos amis.</p>
       <div class="modes stack">
         <button class="gold" id="m-day"><span>☀️ Défi du jour</span><small id="day-sub">5 questions, les mêmes pour tout le monde aujourd'hui. Comparez vos résultats !</small></button>
+        <button class="b" id="m-room"><span>👥 Jouer en salle avec mes amis</span><small>Créez une salle, invitez vos amis par un lien : mêmes questions en même temps, classement en direct.</small></button>
         <button class="b" id="m-pres"><span>Les présidents</span><small>De Gaulle à Macron : les 8 présidents de la Ve République</small></button>
         <button id="m-2027"><span>Spécial 2027</span><small>Les personnalités annoncées pour la prochaine présidentielle</small></button>
       </div>
@@ -419,7 +424,7 @@ function home(){
   app.innerHTML='';app.append($('#home').content.cloneNode(true));showBest();
   const m=location.hash.match(/^#defi-(pres|2027)-(\d{1,4})$/);
   if(location.hash==='#jour'){const d=$('#defi');d.hidden=false;d.textContent=`Un ami vous lance le Défi du jour n°${dayNum(today())}. À vous de jouer !`}
-  $('#m-day').onclick=daily;{const dd=getDaily();if(dd&&dd.d===today())$('#day-sub').textContent=`Fait aujourd'hui : ${dd.res.filter(Boolean).length}/5. Touchez pour revoir et partager votre résultat.`}
+  $('#m-day').onclick=daily;$('#m-room').onclick=()=>salle();{const dd=getDaily();if(dd&&dd.d===today())$('#day-sub').textContent=`Fait aujourd'hui : ${dd.res.filter(Boolean).length}/5. Touchez pour revoir et partager votre résultat.`}
   paintMute();
   if(m){const d=$('#defi');d.hidden=false;d.textContent=`Un ami vous défie en mode ${m[1]==='pres'?'« Les présidents »':'« Spécial 2027 »'} : il a fait ${m[2]} points. Ferez-vous mieux ?`}
   $('#m-vote').onclick=vote;$('#m-solo').onclick=soloMap;
@@ -986,6 +991,143 @@ function cardButton(o){
     show(bl);
   };
 }
+/* ---------- Salle à plusieurs : un relais MQTT public (wss), comme Mauvais Perdant ----------
+   L'hôte mène la partie : il tire les questions, reçoit les réponses, compte les points et diffuse le classement. */
+const BROKER='wss://broker.emqx.io:8084/mqtt';
+const RTOP=(c,w)=>'direction55/v1/'+c+'/'+w;
+const MID=Math.random().toString(36).slice(2,10);
+const RLET='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const RQ=8,RDUR=15;
+let R=null; /* état de la salle */
+function loadMqtt(){return window.mqtt?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='lib/mqtt.min.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rPseudo(){try{return localStorage.getItem('d55-pseudo')||''}catch(e){return ''}}
+function rClose(){if(R){clearInterval(R.ti);clearTimeout(R.to);clearInterval(R.ping);if(R.cli)try{R.cli.end(true)}catch(e){}}R=null;clearInterval(timer)}
+function rSend(w,o){if(R&&R.cli)R.cli.publish(RTOP(R.code,w),JSON.stringify(o),{qos:1})}
+const rRead=b=>{try{return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
+
+/* Écran d'entrée : créer ou rejoindre */
+function salle(pre){
+  rClose();clearInterval(timer);scrollTo(0,0);
+  app.innerHTML=`<section style="display:grid;gap:16px;max-width:560px;margin:auto"><h1 style="text-align:center">Jouer en salle</h1>
+  <p style="margin:0;text-align:center">Créez une salle, envoyez le lien à vos amis, et répondez tous aux mêmes questions en même temps. Classement en direct !</p>
+  <label style="display:grid;gap:6px;font-weight:700">Votre pseudo<input id="rp" maxlength="16" autocomplete="nickname" style="font:inherit;padding:12px;border-radius:12px;border:2px solid #f5c542"></label>
+  <button id="rc">Créer une salle</button>
+  <div style="display:grid;gap:8px;padding:14px;border:2px dashed #ffffff44;border-radius:16px"><b>Rejoindre une salle</b>
+  <div class="row" style="flex-wrap:nowrap"><input id="rk" maxlength="4" placeholder="CODE" autocapitalize="characters" style="font:800 22px Archivo,sans-serif;letter-spacing:6px;text-transform:uppercase;width:130px;padding:10px;border-radius:12px;border:2px solid #f5c542;text-align:center"><button class="alt" id="rj">Rejoindre</button></div></div>
+  <p class="small" id="rm" style="margin:0;min-height:1.4em"></p>
+  <p class="small" style="margin:0">Phase de test : les téléphones passent par un relais public gratuit. Ne partagez rien de personnel dans votre pseudo.</p>
+  <div class="row"><button class="alt" id="rb">Retour à l'accueil</button></div></section>`;
+  $('#rp').value=rPseudo();if(pre)$('#rk').value=pre;
+  const nm=()=>{const v=$('#rp').value.trim().slice(0,16);if(!v){$('#rm').textContent='Choisissez d\'abord un pseudo.';$('#rp').focus();return ''}try{localStorage.setItem('d55-pseudo',v)}catch(e){}return v};
+  $('#rb').onclick=()=>{location.hash='';home()};
+  $('#rc').onclick=()=>{const n=nm();if(n)rConnect(Array.from({length:4},()=>RLET[Math.random()*RLET.length|0]).join(''),n,true)};
+  $('#rj').onclick=()=>{const n=nm(),c=$('#rk').value.trim().toUpperCase();if(!n)return;if(!/^[A-Z]{4}$/.test(c)){$('#rm').textContent='Le code fait 4 lettres.';return}rConnect(c,n,false)};
+  if(pre)$('#rp').focus();
+}
+async function rConnect(code,name,host){
+  $('#rm').textContent='Connexion…';
+  try{await loadMqtt()}catch(e){$('#rm').textContent='Impossible de charger le module réseau. Vérifiez votre connexion.';return}
+  R={code,name,host,id:MID,players:{},phase:'lobby',qs:[],i:-1,ans:{},cli:null,known:false};
+  if(host)R.players[MID]={n:name,s:0,last:0};
+  const cli=mqtt.connect(BROKER,{clientId:'d55-'+MID+'-'+Math.random().toString(36).slice(2,6),clean:true,keepalive:15,reconnectPeriod:2000,connectTimeout:10000,
+    will:host?{topic:RTOP(code,'all'),payload:JSON.stringify({t:'gone'}),qos:1}:undefined});
+  R.cli=cli;
+  const fail=setTimeout(()=>{if(R&&!R.ok){rClose();salle(host?'':code);$('#rm').textContent='Connexion impossible. Vérifiez votre connexion Internet.'}},12000);
+  cli.on('connect',()=>{if(!R)return;
+    if(host){cli.subscribe(RTOP(code,'host'),{qos:1});if(!R.ok){R.ok=1;clearTimeout(fail);rLobby()}else rBroadcastState()}
+    else{cli.subscribe(RTOP(code,'all'),{qos:1},()=>{rSend('host',{t:'join',id:MID,n:name})});
+      if(!R.ok){R.ok=1;clearTimeout(fail);rWaiting();R.to=setTimeout(()=>{if(R&&!R.known){rClose();salle(code);$('#rm').textContent='Salle introuvable : vérifiez le code, ou demandez à l\'hôte de rouvrir la salle.'}},8000)}}});
+  cli.on('message',(t,b)=>{const m=rRead(b);if(!m||!R)return;host?rHostMsg(m):rPlayerMsg(m)});
+}
+/* ----- Côté hôte ----- */
+function rList(){return Object.entries(R.players).map(([id,p])=>({id,n:p.n,s:p.s,last:p.last})).sort((a,b)=>b.s-a.s||a.n.localeCompare(b.n))}
+function rBroadcastState(){rSend('all',{t:'lobby',p:rList(),phase:R.phase})}
+function rHostMsg(m){
+  if(m.t==='join'){const n=String(m.n||'Joueur').slice(0,16);if(!R.players[m.id]){if(Object.keys(R.players).length>=20){rSend('all',{t:'full',id:m.id});return}R.players[m.id]={n,s:0,last:0}}
+    rBroadcastState();if(R.phase==='lobby')rLobby();else if(R.phase==='q'){const q=R.qs[R.i];rSend('all',{t:'q',i:R.i,n:RQ,q:q.q,o:q.o.map(o=>o.t),left:Math.max(1,RDUR-(Date.now()-R.t0)/1000)})}}
+  else if(m.t==='a'&&R.phase==='q'&&m.i===R.i&&R.players[m.id]&&!(m.id in R.ans)){R.ans[m.id]={k:m.k,ms:m.ms};rHostCheck()}
+}
+function rHostAnswer(k,ms){if(R&&R.phase==='q'&&!(MID in R.ans)){R.ans[MID]={k,ms};rHostCheck()}}
+function rHostCheck(){if(Object.keys(R.players).every(id=>id in R.ans))rReveal();else rSend('all',{t:'cnt',a:Object.keys(R.ans).length,p:Object.keys(R.players).length})}
+function rStart(){
+  const pool=[...QR,...QR_SYM,...QR_DATES,...QP,...QP_BASE,...QP_REC,...QPRES,...QC2,...(typeof QNEW1!=='undefined'?QNEW1:[])];
+  R.qs=[...shuffle(pool).slice(0,RQ-1),pick(QVOTE)].sort(()=>Math.random()-.5).map(mkQcm);
+  Object.values(R.players).forEach(p=>{p.s=0;p.last=0});R.i=-1;rNext();
+}
+function rNext(){
+  clearTimeout(R.to);R.i++;if(R.i>=RQ){R.phase='end';rSend('all',{t:'end',p:rList()});return rEnd(rList())}
+  R.phase='q';R.ans={};R.t0=Date.now();const q=R.qs[R.i];
+  const msg={t:'q',i:R.i,n:RQ,q:q.q,o:q.o.map(o=>o.t),left:RDUR};rSend('all',msg);rQuestion(msg);
+  R.to=setTimeout(rReveal,(RDUR+1.5)*1000);
+}
+function rReveal(){
+  if(!R||R.phase!=='q')return;clearTimeout(R.to);R.phase='r';const q=R.qs[R.i],good=q.o.findIndex(o=>o.c);
+  Object.entries(R.players).forEach(([id,p])=>{const a=R.ans[id];p.last=a&&a.k===good?50+Math.round(Math.max(0,1-a.ms/(RDUR*1000))*50):0;p.s+=p.last});
+  const msg={t:'r',i:R.i,g:good,e:q.e,p:rList(),ans:Object.fromEntries(Object.entries(R.ans).map(([id,a])=>[id,a.k]))};rSend('all',msg);rResult(msg);
+  R.to=setTimeout(rNext,8000);
+}
+/* ----- Côté joueur ----- */
+function rPlayerMsg(m){
+  if(m.t==='lobby'){if(m.p.some(p=>p.id===MID)){R.known=true;clearTimeout(R.to)}R.players=Object.fromEntries(m.p.map(p=>[p.id,p]));if(m.phase==='lobby'){R.phase='lobby';rLobby()}}
+  else if(m.t==='full'&&m.id===MID){rClose();salle();$('#rm').textContent='Cette salle est pleine (20 joueurs).'}
+  else if(m.t==='q'){R.known=true;clearTimeout(R.to);if(R.phase==='q'&&R.i===m.i)return;R.phase='q';R.i=m.i;rQuestion(m)}
+  else if(m.t==='cnt'){const c=$('#rcnt');if(c)c.textContent=`${m.a} réponse${m.a>1?'s':''} sur ${m.p}`}
+  else if(m.t==='r'){R.phase='r';rResult(m)}
+  else if(m.t==='end'){R.phase='end';rEnd(m.p)}
+  else if(m.t==='gone'&&R.phase!=='end'){const b=$('#rgone');if(b)b.hidden=false;else app.insertAdjacentHTML('afterbegin','<p class="defi" id="rgone">L\'hôte s\'est déconnecté… la partie reprendra s\'il revient.</p>')}
+}
+function rWaiting(){app.innerHTML=`<section style="text-align:center;display:grid;gap:14px"><h1>Salle ${R.code}</h1><p>Connexion à la salle…</p></section>`}
+/* ----- Écrans communs ----- */
+function rInvite(){return location.href.split('#')[0]+'#salle-'+R.code}
+function rLobby(){
+  if(!R)return;clearInterval(timer);
+  const L=rList();
+  app.innerHTML=`<section style="display:grid;gap:16px;max-width:560px;margin:auto;text-align:center"><p style="margin:0;font-weight:700">Code de la salle</p>
+  <div class="big num" style="letter-spacing:10px">${R.code}</div>
+  <div class="row" style="justify-content:center"><button id="ri">📨 Inviter des amis</button></div><p class="small" id="rim" style="margin:0"></p>
+  <h2 style="margin:6px 0 0">Joueurs (${L.length})</h2><ol class="rank">${L.map(p=>`<li${p.id===MID?' class="me"':''}><span>${esc(p.n)}${p.id===MID?' (vous)':''}</span></li>`).join('')}</ol>
+  ${R.host?`<button class="play" id="rs">Lancer la partie</button><p class="small" style="margin:0">${RQ} questions de ${RDUR} secondes. Lancez quand tout le monde est là.</p>`:'<p>En attente du lancement par l\'hôte…</p>'}
+  <button class="alt" id="rq">Quitter la salle</button></section>`;
+  $('#ri').onclick=async()=>{const u=rInvite(),t=`Rejoins ma salle sur Direction 55, le quiz de la présidentielle ! Code ${R.code} : ${u}`;
+    if(navigator.share){try{await navigator.share({title:'Direction 55',text:t,url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(t);$('#rim').textContent='Lien copié ! Collez-le dans WhatsApp ou vos messages.'}catch(e){$('#rim').textContent=u}};
+  $('#rq').onclick=()=>{rClose();location.hash='';home()};
+  if(R.host)$('#rs').onclick=rStart;
+}
+function rQuestion(m){
+  scrollTo(0,0);
+  app.innerHTML=`<div class="top"><span><span class="tag">Salle ${R.code}</span>Question ${m.i+1} / ${m.n}</span><span class="num">${R.players[MID]?R.players[MID].s:0} pts</span></div><div class="bar"><i style="width:${m.i/m.n*100}%"></i></div>
+  <div class="time"><i id="tb"></i></div><h2 class="q">${esc(m.q)}</h2><div class="opts">${m.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div><div id="after"><p class="small" id="rcnt" style="text-align:center"></p></div>`;
+  const t0=performance.now()-(RDUR-m.left)*1000;let done=false;
+  const send=k=>{if(done)return;done=true;const ms=Math.round(performance.now()-t0);app.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;if(i===k)b.classList.add('pick')});
+    $('#rcnt').textContent=k<0?'Temps écoulé !':'Réponse envoyée. En attente des autres…';if(k<0)return;R.host?rHostAnswer(k,ms):rSend('host',{t:'a',id:MID,i:m.i,k,ms})};
+  runTimer(m.left,null,()=>send(-1));
+  app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{clearInterval(timer);send(+b.dataset.k)});
+}
+function rResult(m){
+  clearInterval(timer);const mine=m.ans&&MID in m.ans?m.ans[MID]:-1,ok=mine===m.g;
+  app.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;b.classList.remove('pick');if(i===m.g)b.classList.add('good');else if(i===mine)b.classList.add('bad')});
+  const me=m.p.find(p=>p.id===MID);
+  const a=$('#after');if(!a)return;
+  a.innerHTML=`<div class="expl"><div><b>${mine<0?'Vous vous êtes abstenu.':ok?pick(YES)+(me&&me.last?` +${me.last} pts`:''):pick(NO)}</b><span></span></div></div>
+  <h2 style="margin:18px 0 8px;font-size:22px">Classement</h2><ol class="rank">${m.p.slice(0,8).map(p=>`<li${p.id===MID?' class="me"':''}><span>${esc(p.n)}</span><span>${p.s} pts${p.last?` <small>+${p.last}</small>`:''}</span></li>`).join('')}</ol>
+  ${R.host?'<div class="row" style="margin-top:12px"><button id="rn">Question suivante</button></div>':'<p class="small" style="text-align:center">Question suivante dans quelques secondes…</p>'}`;
+  a.querySelector('span').textContent=m.e;
+  if(R.host)$('#rn').onclick=()=>{clearTimeout(R.to);rNext()};
+}
+function rEnd(L){
+  clearInterval(timer);scrollTo(0,0);finale();
+  const pos=L.findIndex(p=>p.id===MID)+1,medal=['🥇','🥈','🥉'];
+  app.innerHTML=`<section style="display:grid;gap:14px;max-width:560px;margin:auto;text-align:center"><p style="margin:0;font-weight:700">Salle ${R.code} · résultats</p>
+  <h1>${L[0]?esc(L[0].n)+' file au 55 !':'Partie terminée'}</h1>
+  <ol class="rank podium">${L.map((p,k)=>`<li${p.id===MID?' class="me"':''}><span>${medal[k]||k+1+'.'} ${esc(p.n)}</span><span>${p.s} pts</span></li>`).join('')}</ol>
+  <p style="margin:0">Vous finissez ${pos===1?'<b>premier</b> 🎉':pos+'<sup>e</sup>'} sur ${L.length}.</p>
+  ${R.host?'<button class="play" id="rr">Rejouer dans la même salle</button>':'<p class="small">L\'hôte peut relancer une partie dans la même salle.</p>'}
+  <button class="alt" id="rq">Quitter la salle</button></section>`;
+  if(R.host)$('#rr').onclick=()=>{R.phase='lobby';rBroadcastState();rLobby()};
+  $('#rq').onclick=()=>{rClose();location.hash='';home()};
+}
 function cert(){
   clearInterval(timer);scrollTo(0,0);finale();
   const name=solo.name||'Candidat mystère';
@@ -1002,7 +1144,7 @@ function cert(){
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
 }
 $('#nav').onclick=vote;
-const route=()=>{document.body.classList.remove('splash-on');location.hash==='#voter'?vote():home()};
+const route=()=>{document.body.classList.remove('splash-on');const h=location.hash,sm=h.match(/^#salle-([A-Za-z]{4})$/);if(sm){if(!R||R.code!==sm[1].toUpperCase())salle(sm[1].toUpperCase())}else if(h==='#voter')vote();else if(!R)home()};
 addEventListener('hashchange',route);
 if(location.hash==='#voter')route();else splash(route);
 }
