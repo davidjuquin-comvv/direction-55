@@ -98,6 +98,8 @@ svg{width:100%;height:auto;display:block}
 .voteq button{padding:10px 16px;font-size:15px;min-height:0}
 .hero.solo-col{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}
 .splash-on>header{display:none}
+.ttfollow{background:#111!important;box-shadow:inset 0 0 0 2px #25f4ee,2px 2px 0 #fe2c55}
+.fbfollow{margin:3px}
 .igfollow{background:linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)!important}
 .fbfollow{display:inline-block;padding:10px 18px;border-radius:999px;background:#1877f2;color:#fff;font:800 15px Nunito,system-ui,sans-serif;text-decoration:none}
 .splash{display:grid;justify-items:center;text-align:center;gap:16px;max-width:720px;margin:0 auto;padding-top:8px}
@@ -333,7 +335,7 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
       <div class="voteq"><span>Êtes-vous sûr de pouvoir voter ?</span><button class="alt" id="m-vote">Préparer votre vote</button></div>
       <button class="gold" type="button" id="install" hidden style="justify-self:center">📲 Installer l'appli sur mon téléphone</button>
       <button class="alt shareapp" type="button" style="justify-self:center">📣 Faire découvrir Direction 55 à mes amis</button>
-      <p style="text-align:center;margin:0"><span class="small" style="display:block;margin-bottom:6px">Suivez Direction 55 :</span><a class="fbfollow" href="https://www.facebook.com/direction55.fr/" target="_blank" rel="noopener">👍 Facebook</a> <a class="fbfollow igfollow" href="https://www.instagram.com/direction55.fr/" target="_blank" rel="noopener">📸 Instagram</a></p>
+      <p style="text-align:center;margin:0"><span class="small" style="display:block;margin-bottom:6px">Suivez Direction 55 :</span><a class="fbfollow" href="https://www.facebook.com/direction55.fr/" target="_blank" rel="noopener">👍 Facebook</a> <a class="fbfollow igfollow" href="https://www.instagram.com/direction55.fr/" target="_blank" rel="noopener">📸 Instagram</a> <a class="fbfollow ttfollow" href="https://www.tiktok.com/@direction55.fr" target="_blank" rel="noopener">🎵 TikTok</a></p>
       <p class="small" style="text-align:center;margin:0"><a href="#mentions" id="m-legal" style="color:#c9d3ff">Mentions légales et confidentialité</a> · <a href="#" id="m-cred" style="color:#c9d3ff">Crédits</a></p>
       <div class="meta"><span>Score max 1 000 pts</span><span>3 types de manches</span><span>Uniquement des faits vérifiables</span></div>
     </div>
@@ -1428,7 +1430,7 @@ function cert(){
   <h1 style="margin-top:12px">Président·e du jeu</h1><div class="who" id="cn"></div>
   <p style="margin:0">a franchi les 10 niveaux, d'électeur à président, et rencontré ${solo.cards.length} candidats sur ${ALLC}.</p></div>
   <div class="share" id="sh"></div>
-  <div class="row"><button id="cp">Copier pour mes amis</button><button class="alt" id="jg">♪ Rejouer l'hymne</button><button class="alt" id="map">Voir ma route et mes cartes</button><button class="alt shareapp" type="button">📣 Partager l'appli</button></div><p style="text-align:center;margin:10px 0 0"><span class="small" style="display:block;margin-bottom:6px">Suivez Direction 55 :</span><a class="fbfollow" href="https://www.facebook.com/direction55.fr/" target="_blank" rel="noopener">👍 Facebook</a> <a class="fbfollow igfollow" href="https://www.instagram.com/direction55.fr/" target="_blank" rel="noopener">📸 Instagram</a></p><p class="small" id="cpmsg" style="margin:0"></p></section>`;
+  <div class="row"><button id="cp">Copier pour mes amis</button><button class="alt" id="jg">♪ Rejouer l'hymne</button><button class="alt" id="map">Voir ma route et mes cartes</button><button class="alt shareapp" type="button">📣 Partager l'appli</button></div><p style="text-align:center;margin:10px 0 0"><span class="small" style="display:block;margin-bottom:6px">Suivez Direction 55 :</span><a class="fbfollow" href="https://www.facebook.com/direction55.fr/" target="_blank" rel="noopener">👍 Facebook</a> <a class="fbfollow igfollow" href="https://www.instagram.com/direction55.fr/" target="_blank" rel="noopener">📸 Instagram</a> <a class="fbfollow ttfollow" href="https://www.tiktok.com/@direction55.fr" target="_blank" rel="noopener">🎵 TikTok</a></p><p class="small" id="cpmsg" style="margin:0"></p></section>`;
   $('#cn').textContent=name;$('#sh').textContent=txt;
   $('#cp').insertAdjacentHTML('beforebegin','<button id="img">📸 Partager mon image</button>');
   $('#cn').insertAdjacentHTML('afterend','<button class="play" id="pp" style="margin:6px auto 4px">🏛️ Mon portrait de président·e</button><p class="small" style="margin:0;color:#fff">Mettez votre photo : le mouton vous cède sa place devant l\'Élysée.</p>');$('#pp').onclick=presPortrait;$('#cpmsg').insertAdjacentHTML('afterend','<div id="prev"></div>');
