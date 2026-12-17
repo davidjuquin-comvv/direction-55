@@ -1,5 +1,5 @@
 /* Direction 55 : fonctionne hors ligne (sauf les salles en ligne). Changez VERSION à chaque mise en ligne importante. */
-const VERSION='d55-v1';
+const VERSION='d55-v2';
 const SHELL=[
   './',
   './index.html',
@@ -7,6 +7,15 @@ const SHELL=[
   './logo/icon-192.png',
   './logo/icon-512.png',
   './logo/icon-maskable-512.png',
+  './fonts/Archivo-20ba07.woff2',
+  './fonts/Archivo-79dc5e.woff2',
+  './fonts/Inter-8143a9.woff2',
+  './fonts/Inter-e3f2b0.woff2',
+  './fonts/LilitaOne-ad69fd.woff2',
+  './fonts/LilitaOne-ed4978.woff2',
+  './fonts/Nunito-012b61.woff2',
+  './fonts/Nunito-798ec6.woff2',
+  './fonts/fonts.css',
   "./lib/mqtt.min.js",
   "./logo/apple-touch-icon.png",
   "./logo/icone-55.png",

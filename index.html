@@ -13,8 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Direction 55">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;600&family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f2e);--ink:light-dark(#0d1233,#f2f3fa);--blue:#1b2a8a;--hi:light-dark(#1b2a8a,#8fa2ff);--red:#e5283a;--soft:light-dark(#eef0fb,#161d4a);--line:light-dark(#d5d9ee,#2a3270);--ok:#1f8a4c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -71,6 +70,7 @@ button:disabled{cursor:default}
 .askbox{background:#14206b;border:3px solid #f5c542;border-radius:22px;padding:22px;display:grid;gap:14px;text-align:center;max-width:380px;box-shadow:0 20px 50px #000b}
 .askbox h2{margin:0}
 .rth{display:grid;gap:8px}.rth button{width:100%}
+.legal p{margin:0;line-height:1.5}
 .rth button.on,.rth button.on:hover{background:linear-gradient(#ffe27a,#e3a81b)!important;color:#14206b!important;box-shadow:0 5px 0 #8a5d00,0 10px 20px #0007}
 .rth button.on::before{content:'✓ '}
 #best{margin:0;padding:8px 16px;text-align:center;font:700 15px Nunito,sans-serif;color:#f5c542;background:#08124a}
@@ -331,6 +331,7 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
       <div class="voteq"><span>Êtes-vous sûr de pouvoir voter ?</span><button class="alt" id="m-vote">Préparer votre vote</button></div>
       <button class="gold" type="button" id="install" hidden style="justify-self:center">📲 Installer l'appli sur mon téléphone</button>
       <button class="alt shareapp" type="button" style="justify-self:center">📣 Faire découvrir Direction 55 à mes amis</button>
+      <p class="small" style="text-align:center;margin:0"><a href="#mentions" id="m-legal" style="color:#c9d3ff">Mentions légales et confidentialité</a> · <a href="#" id="m-cred" style="color:#c9d3ff">Crédits</a></p>
       <div class="meta"><span>Score max 1 000 pts</span><span>3 types de manches</span><span>Uniquement des faits vérifiables</span></div>
     </div>
 
@@ -468,7 +469,7 @@ function home(){
   $('#m-day').onclick=daily;$('#m-room').onclick=()=>salle();{const dd=getDaily();if(dd&&dd.d===today())$('#day-sub').textContent=`Fait aujourd'hui : ${dd.res.filter(Boolean).length}/5. Touchez pour revoir et partager votre résultat.`}
   paintMute();
   if(m){const d=$('#defi');d.hidden=false;d.textContent=`Un ami vous défie en mode ${m[1]==='pres'?'« Les présidents »':'« Spécial 2027 »'} : il a fait ${m[2]} points. Ferez-vous mieux ?`}
-  $('#m-vote').onclick=vote;$('#m-solo').onclick=soloMap;paintInstall();
+  $('#m-vote').onclick=vote;$('#m-solo').onclick=soloMap;paintInstall();$('#m-legal').onclick=e=>{e.preventDefault();legal()};$('#m-cred').onclick=e=>{e.preventDefault();credits()};
   if(solo.lvl>0)$('#solo-sub').textContent=solo.lvl>=NL?'Vous êtes Président·e du jeu ! Rejouez pour compléter votre collection.':`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. ${solo.cards.length} cartes candidats sur ${ALLC}.`;
   $('#m-pres').onclick=()=>start('pres');$('#m-2027').onclick=()=>start('cand');
 }
@@ -576,6 +577,32 @@ const AV={
 };
 const PHOTO={"Nathalie Arthaud": {"f": "portraits/nathalie-arthaud.png", "a": "Kokluts", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ANathalie_Arthaud_%28LO%29_19-05-2024_%28cropped%29.jpg"}, "Gabriel Attal": {"f": "portraits/gabriel-attal.png", "a": "Ismail Aissoub", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AGabriel_Attal_2025_%283x4_cropped%29.jpg"}, "Delphine Batho": {"f": "portraits/delphine-batho.png", "a": "DeuxSevres79", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ADelphine_Batho_%28cropped%29.png"}, "Xavier Bertrand": {"f": "portraits/xavier-bertrand.png", "a": "Claudio Centonze / European Union, 2025 / EC - Audiovisual Service", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AXavier_Bertrand_-_2025_%28cropped%29.jpg"}, "Juan Branco": {"f": "portraits/juan-branco.png", "a": "Lamiot", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AJuan_Branco_dec_2019_face_face_ex_Dir_DGSE_Alain_Juillet_CC_BY_SA.png"}, "Bernard Cazeneuve": {"f": "portraits/bernard-cazeneuve.png", "a": "Jérémy Barande", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File%3ABernard_Cazeneuve%2C_%2842399145362%29_%28cropped%29.jpg"}, "Nicolas Dupont-Aignan": {"f": "portraits/nicolas-dupont-aignan.png", "a": "Debout la France", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ANicolas_Dupont-Aignan%2C_homme_politique_fran%C3%A7ais.jpg"}, "Raphaël Glucksmann": {"f": "portraits/raphael-glucksmann.png", "a": "Port!mimi!able", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AGlucksmann_2026_cropped.jpg"}, "Anasse Kazib": {"f": "portraits/anasse-kazib.png", "a": "PabloMorao27", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AAnasse_Kazib%2C_d%C3%A9cembre_2021_%28cropped%29.jpg"}, "Francis Lalanne": {"f": "portraits/francis-lalanne.png", "a": "Thomas Bresson", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ALalanne_2021_%28cropped%29.jpg"}, "Marine Le Pen": {"f": "portraits/marine-le-pen.png", "a": "Vox España", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3AMarine_Le_Pen_2025_%28cropped%29.jpg"}, "David Lisnard": {"f": "portraits/david-lisnard.png", "a": "Grégor Sauvagère", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ADavid_Lisnard_en_2026_%28cropped%29.jpg"}, "Jean-Luc Mélenchon": {"f": "portraits/jean-luc-melenchon.png", "a": "jlm2017.fr", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AJean_Luc_M%C3%A9lenchon_en_mai_2026-_55261894422_%28cropped%29.jpg"}, "Édouard Philippe": {"f": "portraits/edouard-philippe.png", "a": "Jacques Paquier", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File%3A%C3%89douard_Philippe_2019_%28cropped%29.jpg"}, "Florian Philippot": {"f": "portraits/florian-philippot.png", "a": "Gauthier Bouchet", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File%3APhilippot-150912_%28cropped%29.JPG"}, "Bruno Retailleau": {"f": "portraits/bruno-retailleau.png", "a": "Thomas Bresson", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3A2025-03-24_19-25-29_BRetailleau-Belfort_%28cropped%29.jpg"}, "Teddy Riner": {"f": "portraits/teddy-riner.png", "a": "Georges Biard", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File%3ATeddy_Riner_JO_2012_%28cropped%29.jpg"}, "Fabien Roussel": {"f": "portraits/fabien-roussel.png", "a": "NakaraZn Zouhaïr NAKARA", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AFabien_Roussel_2022_%28cropped%29.jpg"}, "Dominique de Villepin": {"f": "portraits/dominique-de-villepin.png", "a": "Nicolas Richoffer", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ADominique_de_Villepin_2010.jpg"}, "Éric Zemmour": {"f": "portraits/eric-zemmour.png", "a": "Anh De France", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3APortrait_d%27%C3%89ric_Zemmour%2C_avril_2022_%28cropped%29.jpg"}};
 function avatar(name,size){const ph=PHOTO[name];return ph?`<img class="ph" src="${ph.f}" width="${size}" height="${size}" alt="${name}, portrait au crayon">`:avatarDrawn(name,size)}
+/* ---------- Mentions légales et confidentialité ---------- */
+const EDITEUR={nom:'Exposition ComVV « Comme Vous Voulez »',forme:'SARL unipersonnelle au capital de 1\u00a0000\u00a0€',rcs:'RCS Coutances 989 604 210',adr:'31 rue Saint-Martin, 50240 Saint-James, France',dir:'David Juquin, gérant',mail:'contact@direction55.fr'};
+function legal(){
+  clearInterval(timer);scrollTo(0,0);document.body.classList.remove('splash-on');const m=EDITEUR.mail,ml=`<a href="mailto:${m}" style="color:#f5c542">${m}</a>`;
+  app.innerHTML=`<section class="legal" style="display:grid;gap:14px;max-width:680px;margin:auto">
+  <h1>Mentions légales</h1>
+  <p><b>Éditeur</b> : ${EDITEUR.nom}, ${EDITEUR.forme}, ${EDITEUR.rcs}, siège : ${EDITEUR.adr}.</p>
+  <p><b>Directeur de la publication</b> : ${EDITEUR.dir}.</p>
+  <p><b>Contact</b> : ${ml}</p>
+  <p><b>Hébergement</b> : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+  <p><b>Jeu indépendant</b> : Direction 55 n'a aucun lien avec la présidence de la République, le gouvernement, un parti ou un candidat. Les questions portent sur des faits publics et vérifiables, et toutes les personnalités sont traitées de la même façon. Une erreur ? Écrivez-nous : ${ml}</p>
+  <p><b>Propriété</b> : les textes, dessins, logo et mascotte de Direction 55 appartiennent à l'éditeur. Les photos des personnalités et la musique sont sous licence libre ; leurs auteurs sont cités dans les <a href="#" id="lg-cred" style="color:#f5c542">crédits</a>.</p>
+  <h1 style="margin-top:10px">Confidentialité</h1>
+  <p><b>En bref</b> : pas de compte, pas de publicité, pas de cookies, pas d'outil de statistiques ni de traceur.</p>
+  <p><b>Sur votre appareil</b> : votre progression, vos cartes, vos scores, votre nom de candidat, votre pseudo et le réglage du son sont enregistrés uniquement dans votre navigateur. Ils ne nous sont jamais envoyés. Vous pouvez les effacer ci-dessous.</p>
+  <p><b>Votre photo</b> (portrait de président·e) : elle est traitée uniquement sur votre téléphone. Elle n'est ni envoyée ni enregistrée, et l'image ou la vidéo n'est partagée que si vous le décidez.</p>
+  <p><b>Jeu en salle</b> : votre pseudo et vos réponses passent, le temps de la partie, par un relais public (EMQX, broker.emqx.io) pour être transmis aux autres joueurs. Nous ne les conservons pas. N'indiquez rien de personnel dans votre pseudo.</p>
+  <p><b>Hébergeur</b> : comme tout site, GitHub reçoit l'adresse IP des visiteurs pour afficher les pages et assurer la sécurité (voir la déclaration de confidentialité de GitHub).</p>
+  <p><b>Vos droits</b> : pour toute question sur vos données, écrivez à ${ml}. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).</p>
+  <div class="row"><button class="alt" id="lg-del">Effacer mes données du jeu</button><button id="lg-back">Retour à l'accueil</button></div><p class="small" id="lg-msg" style="margin:0"></p></section>`;
+  $('#lg-cred').onclick=e=>{e.preventDefault();credits()};
+  $('#lg-back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);home()};
+  $('#lg-del').onclick=()=>{const b=$('#lg-del');if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer : tout effacer';return}
+    try{Object.keys(localStorage).filter(k=>/^(d55-|qcm-elysee)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+    solo={lvl:0,name:'',cards:[]};best={};b.textContent='Données effacées';b.disabled=true;$('#lg-msg').textContent='Progression, scores et réglages effacés de cet appareil.'};
+}
 function credits(){
   clearInterval(timer);scrollTo(0,0);
   app.innerHTML=`<section style="display:grid;gap:14px"><h1>Crédits</h1><p class="lead" style="margin:0">Les portraits au crayon sont tirés de photos libres de Wikimedia Commons, détourées et retouchées pour le jeu. Merci à leurs auteurs.</p>
@@ -1378,7 +1405,7 @@ function cert(){
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
 }
 $('#nav').onclick=vote;
-const route=()=>{document.body.classList.remove('splash-on');const h=location.hash,sm=h.match(/^#salle-([A-Za-z]{4})$/);if(sm){if(!R||R.code!==sm[1].toUpperCase())salle(sm[1].toUpperCase())}else if(h==='#voter')vote();else if(!R)home()};
+const route=()=>{document.body.classList.remove('splash-on');const h=location.hash,sm=h.match(/^#salle-([A-Za-z]{4})$/);if(sm){if(!R||R.code!==sm[1].toUpperCase())salle(sm[1].toUpperCase())}else if(h==='#voter')vote();else if(h==='#mentions')legal();else if(!R)home()};
 addEventListener('hashchange',route);
 if(location.hash==='#voter')route();else splash(route);
 }
