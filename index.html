@@ -368,6 +368,7 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
   </section>
 </template>
 <script>
+var SITE=/(^|\.)direction55\.fr$/.test(location.hostname)?'https://direction55.fr/':'https://davidjuquin-comvv.github.io/direction-55/';
 {
 /* ---------- Données : présidents (naissance, lieu, élection, mois à l'Élysée) ---------- */
 const PRES=[
@@ -537,7 +538,7 @@ function end(){
   const s=st.score,g=grade(s),key=st.mode,rec=s>(best[key]||0);
   if(rec){best[key]=s;try{localStorage.setItem('qcm-elysee-best2',JSON.stringify(best))}catch(e){}}
   const tagm=key==='pres'?'pres':'2027',name=key==='pres'?'Les présidents':'Spécial 2027';
-  const url=location.href.split('#')[0]+'#defi-'+tagm+'-'+s;
+  const url=SITE+'#defi-'+tagm+'-'+s;
   const txt=`J'ai fait ${s} points sur Direction 55 (${name}) : je suis « ${g} ». Ferez-vous mieux ? ${url}`;
   app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">Mode ${name}${rec?' : nouveau record !':''}</p>
   <div class="big num">${s}</div><p style="margin:0">points sur 1 000, ${st.ok} manches parfaites sur ${st.qs.length}</p><div class="grade">${g}</div>
@@ -1009,7 +1010,7 @@ function dailyEnd(saved){
     streak=JSON.parse(localStorage.getItem('d55-streak')||'{}').n||1;
   }catch(e){}
   const ok=r.res.filter(Boolean).length,num=dayNum(r.d),sq=r.res.map(x=>x?'🟩':'🟥').join('');
-  const url=location.href.split('#')[0]+'#jour';
+  const url=SITE+'#jour';
   const txt=`Direction 55 · Défi du jour n°${num}\n${sq} ${ok}/5\nÀ vous de jouer : ${url}`;
   app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">☀️ Défi du jour n°${num}</p>
   <div class="big num">${ok}/5</div><div class="sqs">${r.res.map(x=>`<i class="${x?'':'ko'}"></i>`).join('')}</div>
@@ -1040,7 +1041,7 @@ function drawCard(o,logo){
   x.fillStyle='#f5c542';x.font="84px 'Lilita One', Archivo, sans-serif";wrap(o.grade,940).slice(0,3).forEach(l=>{x.fillText(l,W/2,y);y+=96});
   const by=H-330;x.fillStyle='#e0283a';x.strokeStyle='#f5c542';x.lineWidth=8;x.beginPath();x.roundRect?x.roundRect(150,by,W-300,140,40):x.rect(150,by,W-300,140);x.fill();x.stroke();
   x.fillStyle='#fff';fit('Ferez-vous mieux ?',W-360,76,"#px 'Lilita One', Archivo, sans-serif");x.fillText('Ferez-vous mieux ?',W/2,by+96);
-  const host=(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')||'Direction 55';
+  const host=SITE.replace(/^https:\/\//,'').replace(/\/$/,'')||'Direction 55';
   x.fillStyle='#c9d3ff';fit(host,940,40,"700 #px Nunito, Inter, sans-serif");x.fillText(host,W/2,H-110);
   return c;
 }
@@ -1052,7 +1053,8 @@ async function makeCard(o){
 }
 /* Prépare l'image dès l'affichage du résultat, pour que le partage parte tout de suite au toucher. */
 /* ---------- Partager l'appli : un lien vers le jeu ---------- */
-const APP_URL='https://davidjuquin-comvv.github.io/direction-55/';
+/* Adresse publique du jeu : direction55.fr dès que le domaine est branché ; l'ancienne adresse GitHub y renverra automatiquement. */
+const APP_URL=SITE;
 async function shareApp(){
   const text="Direction 55 : le quiz pour aller jusqu'à l'Élysée ! Présidents, candidats 2027, défi du jour et parties entre amis. Cap ou pas cap d'arriver au 55 ?";
   if(navigator.share){try{await navigator.share({title:'Direction 55',text,url:APP_URL});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -1186,7 +1188,7 @@ function rPlayerMsg(m){
 }
 function rWaiting(){app.innerHTML=`<section style="text-align:center;display:grid;gap:14px"><h1>Salle ${R.code}</h1><p>Connexion à la salle…</p></section>`}
 /* ----- Écrans communs ----- */
-function rInvite(){return location.href.split('#')[0]+'#salle-'+R.code}
+function rInvite(){return SITE+'#salle-'+R.code}
 function rLobby(){
   if(!R)return;clearInterval(timer);
   const L=rList();
@@ -1294,7 +1296,7 @@ function drawTitle(x,W,H,name,ask){
   x.fillStyle='rgba(6,13,51,.82)';x.fillRect(0,H-210,W,210);['#1f3fbf','#ffffff','#e0283a'].forEach((f,k)=>{x.fillStyle=f;x.fillRect(k*W/3,H-210,W/3+1,10)});
   x.fillStyle='#fff';x.font="700 44px Nunito, Inter, sans-serif";x.fillText('Bienvenue au 55, rue du Faubourg-Saint-Honoré',W/2,H-130);
   const d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  const foot=`Direction 55 · ${d} · ${(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')}`;let fz=36;do{x.font=`700 ${fz}px Nunito, Inter, sans-serif`}while(x.measureText(foot).width>W-60&&(fz-=2)>18);x.fillStyle='#c9d3ff';x.fillText(foot,W/2,H-70);
+  const foot=`Direction 55 · ${d} · ${SITE.replace(/^https:\/\//,'').replace(/\/$/,'')}`;let fz=36;do{x.font=`700 ${fz}px Nunito, Inter, sans-serif`}while(x.measureText(foot).width>W-60&&(fz-=2)>18);x.fillStyle='#c9d3ff';x.fillText(foot,W/2,H-70);
 }
 function presCanvas(fill,name,ask){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');drawElysee(x,W);drawFrame(x,W,fill);if(name)drawTitle(x,W,H,name,ask);return c}
 /* Le mouton, dessiné dans le cadre avant la transformation */
@@ -1384,14 +1386,14 @@ async function presReveal(img,name){
     c.toBlob(b=>{busy=0;if(!b)return;URL.revokeObjectURL(cur);cur=URL.createObjectURL(b);const m=st.querySelector('.m-after');m.src=cur;st.querySelector('.morph').classList.add('done');file=new File([b],'president-direction-55.jpg',{type:'image/jpeg'})},'image/jpeg',.92)})};
   ['az','ax','ay'].forEach(id=>$('#'+id).oninput=redraw);
   $('#pvid').onclick=()=>presVideo(before,()=>presCanvas(coverDraw(img,o),name),txt);
-  const txt=`Je suis Président·e du jeu sur Direction 55 ! Prenez la route du 55 vous aussi : ${location.href.split('#')[0]}`;
+  const txt=`Je suis Président·e du jeu sur Direction 55 ! Prenez la route du 55 vous aussi : ${SITE}`;
   $('#psh').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=cur;a.download='president-direction-55.jpg';document.body.append(a);a.click();a.remove();$('#pmsg').textContent='Image enregistrée. Sur téléphone : appui long sur l\'image pour la sauver.'};
 }
 function cert(){
   clearInterval(timer);scrollTo(0,0);finale();
   const name=solo.name||'Candidat mystère';
-  const txt=`J'ai pris la route du 55 jusqu'au bout : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À vous de jouer ! ${location.href.split('#')[0]}`;
+  const txt=`J'ai pris la route du 55 jusqu'au bout : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À vous de jouer ! ${SITE}`;
   app.innerHTML=`<section style="display:grid;gap:18px"><div class="cert"><p style="margin:0;font-weight:600">Bienvenue au 55, rue du Faubourg-Saint-Honoré</p>
   <h1 style="margin-top:12px">Président·e du jeu</h1><div class="who" id="cn"></div>
   <p style="margin:0">a franchi les 10 niveaux, d'électeur à président, et rencontré ${solo.cards.length} candidats sur ${ALLC}.</p></div>

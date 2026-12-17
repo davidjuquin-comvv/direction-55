@@ -1,5 +1,7 @@
 # Direction 55
 
+Site : **https://direction55.fr** (l'ancienne adresse davidjuquin-comvv.github.io/direction-55 y renvoie automatiquement).
+
 Quiz sur l'élection présidentielle : la route du 55, rue du Faubourg-Saint-Honoré (l'adresse de l'Élysée).
 
 - **Partie défi** : une partie rapide (« Les présidents » ou « Spécial 2027 »), puis un lien de défi à envoyer à ses amis.
