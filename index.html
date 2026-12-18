@@ -102,6 +102,7 @@ svg{width:100%;height:auto;display:block}
 .splash-on>header{display:none}
 .ttfollow{background:#111!important;box-shadow:inset 0 0 0 2px #25f4ee,2px 2px 0 #fe2c55}
 .fbfollow{margin:3px}
+.follow{margin-top:18px;padding:14px 12px;border:2px dashed #f5c54288;border-radius:16px;text-align:center}.follow p{margin:0 0 8px;font-weight:700}
 .igfollow{background:linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)!important}
 .fbfollow{display:inline-block;padding:10px 18px;border-radius:999px;background:#1877f2;color:#fff;font:800 15px Nunito,system-ui,sans-serif;text-decoration:none}
 .splash{display:grid;justify-items:center;text-align:center;gap:16px;max-width:720px;margin:0 auto;padding-top:8px}
@@ -542,6 +543,9 @@ function finish(pts,timeout,txt,perfect,abst){
   a.querySelector('b').textContent=title;a.querySelector('span').textContent=txt;if(card)a.querySelector('.won').textContent=card;
   $('#nx').onclick=()=>{st.i++;st.i<n&&!over?ask():(S?levelEnd():end())};$('#nx').focus({preventScroll:true});
 }
+/* Bloc « Suivez Direction 55 » affiché à la fin des parties */
+const FOLLOW=`<div class="follow"><p>🐑 Vous avez aimé ? Suivez Direction 55 pour ne rater aucun défi :</p><a class="fbfollow" href="https://www.facebook.com/direction55.fr/" target="_blank" rel="noopener">👍 Facebook</a> <a class="fbfollow igfollow" href="https://www.instagram.com/direction55.fr/" target="_blank" rel="noopener">📸 Instagram</a> <a class="fbfollow ttfollow" href="https://www.tiktok.com/@direction55.fr" target="_blank" rel="noopener">🎵 TikTok</a></div>`;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.fbfollow');if(a)track('suivre-'+(/facebook/.test(a.href)?'facebook':/instagram/.test(a.href)?'instagram':'tiktok'))});
 function end(){
   if(st.mode==='daily')return dailyEnd();
   const s=st.score,g=grade(s),key=st.mode,rec=s>(best[key]||0);
@@ -554,7 +558,7 @@ function end(){
   <div class="share" id="sh"></div>
   <div class="row" style="margin-top:14px"><button id="img">📸 Partager mon image</button><button class="alt" id="cp">Copier mon défi</button><button class="alt" id="again">Rejouer</button><button class="alt" id="sw">Changer de mode</button></div>
   <p class="small" id="cpmsg">Collez le texte sur vos réseaux : vos amis arriveront directement sur le défi.</p>
-  ${key==='cand'?'<p class="small">Personnalités annoncées ou pressenties selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel.</p>':''}</div>
+  ${key==='cand'?'<p class="small">Personnalités annoncées ou pressenties selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel.</p>':''}${FOLLOW}</div>
   <ol class="ladder">${GR.slice().reverse().map(x=>`<li class="${x[1]===g?'on':''}"><span>${x[1]}</span><span>${x[0]} pts et +</span></li>`).join('')}</ol></section>`;
   $('#sh').textContent=txt;$('#cpmsg').insertAdjacentHTML('afterend','<div id="prev"></div>');
   cardButton({kicker:`Mode ${name}`,big:String(s),line:'points sur 1 000',grade:g,text:txt});
@@ -893,7 +897,7 @@ function levelEnd(){
   app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">Niveau ${st.lvl+1} · ${L.t}</p>
   <div class="big num">${st.ok}/${n}</div><div style="margin:4px 0 8px">${hearts()}</div><div class="grade">${pass?(st.lvl<NL-1?`Promu : ${LV[st.lvl+1].t} !`:''):'Recalé !'}</div>
   <p>${pass?'Bien joué, la route du 55 continue.':'Plus de vies ! Les cartes gagnées sont gardées : retentez votre chance.'}</p>
-  <div class="row"><button id="go">${pass?'Niveau suivant':'Retenter le niveau'}</button><button class="alt" id="map">Voir la route</button></div></div>
+  <div class="row"><button id="go">${pass?'Niveau suivant':'Retenter le niveau'}</button><button class="alt" id="map">Voir la route</button></div>${FOLLOW}</div>
   <svg viewBox="0 0 400 120" role="img" aria-label="Progression sur la route du 55"><rect x="10" y="56" width="380" height="8" rx="4" fill="var(--line)"/>${LV.map((l,k)=>`<circle cx="${22+k*36}" cy="60" r="14" fill="${k<solo.lvl?'#1f8a4c':k===st.lvl?'#e5283a':'#c9cde0'}"/><text x="${22+k*36}" y="65" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="13" fill="#fff">${k+1}</text>`).join('')}<rect x="356" y="38" width="40" height="44" rx="8" fill="#1b2a8a"/><text x="376" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="16" fill="#fff">55</text></svg></section>`;
   $('#go').onclick=()=>playLevel(pass?Math.min(st.lvl+1,NL-1):st.lvl);$('#map').onclick=soloMap;
 }
@@ -1086,7 +1090,7 @@ function dailyEnd(saved){
   <p style="margin:6px 0">${r.score} points · série de ${streak} jour${streak>1?'s':''} d'affilée</p><div class="grade">${DGR[ok]}</div>
   <div class="share" id="sh"></div>
   <div class="row" style="margin-top:14px"><button id="img">📸 Partager mon image</button><button class="alt" id="cp">Copier le texte</button><button class="alt" id="hm">Accueil</button></div>
-  <p class="small" id="cpmsg">Un nouveau défi chaque jour à minuit, les mêmes questions pour tout le monde : ne dévoilez pas les réponses !</p><div id="prev"></div></div></section>`;
+  <p class="small" id="cpmsg">Un nouveau défi chaque jour à minuit, les mêmes questions pour tout le monde : ne dévoilez pas les réponses !</p><div id="prev"></div>${FOLLOW}</div></section>`;
   $('#sh').textContent=txt;$('#hm').onclick=home;
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié ! Collez-le dans vos messages.'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
   cardButton({kicker:`Défi du jour n°${num}`,big:`${ok}/5`,res:r.res,line:`Série de ${streak} jour${streak>1?'s':''}`,grade:DGR[ok],text:txt});
@@ -1313,7 +1317,7 @@ function rEnd(L){
   <ol class="rank podium">${L.map((p,k)=>`<li${p.id===MID?' class="me"':''}><span>${medal[k]||k+1+'.'} ${esc(p.n)}</span><span>${p.s} pts</span></li>`).join('')}</ol>
   <p style="margin:0">Vous finissez ${pos===1?'<b>premier</b> 🎉':pos+'<sup>e</sup>'} sur ${L.length}.</p>
   ${R.host?'<button class="play" id="rr">Rejouer dans la même salle</button>':'<p class="small">L\'hôte peut relancer une partie dans la même salle.</p>'}
-  <button class="alt" id="rq">Quitter la salle</button></section>`;
+  <button class="alt" id="rq">Quitter la salle</button>${FOLLOW}</section>`;
   if(R.host)$('#rr').onclick=()=>{R.phase='lobby';rBroadcastState();rLobby()};
   $('#rq').onclick=()=>{rClose();location.hash='';home()};
 }
