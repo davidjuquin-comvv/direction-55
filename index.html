@@ -124,6 +124,7 @@ svg{width:100%;height:auto;display:block}
 .bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .time{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:24px}
 .time i{display:block;height:100%;background:var(--red);width:100%}
+.tnum{display:flex;justify-content:flex-end;font-weight:800;font-size:15px;margin:0 0 6px;color:var(--gold,#f5c542)}.tnum.hurry{color:#ff5a68}
 .q{font-size:clamp(22px,3.4vw,34px);font-weight:800;margin-bottom:20px;max-width:32ch}
 .clues{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px}
 .clues li{padding:12px 16px;border-radius:10px;background:var(--soft);border-left:5px solid var(--red);font-weight:600}
@@ -479,13 +480,13 @@ function home(){
   paintMute();
   if(m){const d=$('#defi');d.hidden=false;d.textContent=`Un ami vous défie en mode ${m[1]==='pres'?'« Les présidents »':'« Spécial 2027 »'} : il a fait ${m[2]} points. Ferez-vous mieux ?`}
   $('#m-vote').onclick=vote;$('#m-solo').onclick=soloMap;paintInstall();$('#m-legal').onclick=e=>{e.preventDefault();legal()};$('#m-cred').onclick=e=>{e.preventDefault();credits()};
-  if(solo.lvl>0)$('#solo-sub').textContent=solo.lvl>=NL?'Vous êtes Président·e du jeu ! Rejouez pour compléter votre collection.':`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. ${solo.cards.length} cartes candidats sur ${ALLC}.`;
+  if(solo.lvl>0||getCur())$('#solo-sub').textContent=solo.lvl>=NL?'Vous êtes Président·e du jeu ! Rejouez pour compléter votre collection.':(getCur()?`Niveau ${getCur().lvl+1} en cours : étape ${getCur().i+1} sur ${getCur().qs.length}. `:`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. `)+`${solo.cards.length} cartes candidats sur ${ALLC}.`;
   $('#m-pres').onclick=()=>start('pres');$('#m-2027').onclick=()=>start('cand');
 }
 /* construit une partie : 5 QCM, 3 « Qui suis-je ? », 2 classements */
 function build(mode){
   const people=mode==='pres'?PRES:CAND,bank=mode==='pres'?QP:QC;
-  const lyr=Math.random()<.5?[pick(Math.random()<.5?LYR_EASY:LYR_HARD)]:[];
+  const lyr=Math.random()<.2?[pick(Math.random()<.5?LYR_EASY:LYR_HARD)]:[];
   const qcm=shuffle([...shuffle(bank).slice(0,4-lyr.length),...lyr,pick(QVOTE)]).map(q=>{const o=shuffle(q[1].map((t,i)=>({t,c:i===q[2]})));return{t:'qcm',q:q[0],o,e:q[3],m:!!q[4]}});
   const who=shuffle(people).slice(0,3).map(p=>{const others=shuffle(people.filter(x=>x!==p)).slice(0,3);return{t:'who',c:p.c,o:shuffle([p,...others]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`}});
   const ord=shuffle(ORD[mode==='pres'?'pres':'cand']).slice(0,2).map(r=>{
@@ -500,7 +501,7 @@ function start(mode){track('partie-'+mode);st={mode,qs:build(mode),i:0,score:0,o
 function head(label){if(st.mode==='solo')return soloHead(label);const n=st.qs.length;return`<div class="top"><span><span class="tag">${label}</span>Manche ${st.i+1} / ${n}</span><span class="num" id="sc">${st.score} pts</span></div><div class="bar"><i style="width:${st.i/n*100}%"></i></div>`}
 function tic(n){try{const ac=audioCtx();if(!ac)return;if(ac.state!=='running')ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=n===1?1320:880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+(n===1?0.22:0.09));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.25)}catch(e){}}
 function bell(){try{const ac=audioCtx();if(!ac)return;if(ac.state!=='running')ac.resume();const t0=ac.currentTime;[0,.7].forEach(d=>[[523,1.2,.35],[1046,.9,.12],[1568,.5,.06]].forEach(([f,len,v])=>{const t=t0+d,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05)}))}catch(e){}}
-function runTimer(sec,tick,out){const t0=performance.now(),tb=$('#tb');let last=99;tb.classList.remove('hurry');clearInterval(timer);timer=setInterval(()=>{const el=(performance.now()-t0)/1000;tb.style.width=Math.max(0,1-el/sec)*100+'%';const rem=Math.ceil(sec-el);if(rem<=4&&rem>0&&rem<last){last=rem;tb.classList.add('hurry');tic(rem)}tick&&tick(el);if(el>=sec){clearInterval(timer);bell();out()}},100);return t0}
+function runTimer(sec,tick,out){const t0=performance.now(),tb=$('#tb');let last=99;tb.classList.remove('hurry');let tn=$('#tn');if(!tn){tn=document.createElement('div');tn.id='tn';tn.className='tnum';tb.parentNode.before(tn)}const first=typeof st==='object'&&st&&st.i===0;const lab=x=>{tn.textContent='⏱ '+x+' s'+(first?' · répondez vite pour marquer plus de points':'')};lab(Math.ceil(sec));tn.classList.remove('hurry');let shownS=Math.ceil(sec);clearInterval(timer);timer=setInterval(()=>{const el=(performance.now()-t0)/1000;tb.style.width=Math.max(0,1-el/sec)*100+'%';const rem=Math.ceil(sec-el);if(rem!==shownS&&rem>=0){shownS=rem;lab(rem)}if(rem<=4&&rem>0&&rem<last){last=rem;tb.classList.add('hurry');tn.classList.add('hurry');tic(rem)}tick&&tick(el);if(el>=sec){clearInterval(timer);bell();out()}},100);return t0}
 function ask(){
   const q=st.qs[st.i];
   if(q.t==='qcm'){
@@ -541,6 +542,7 @@ function finish(pts,timeout,txt,perfect,abst){
   const who=q.card||(q.t==='who'&&q.o.find(o=>o.c).t)||'',pic=typeof avatar==='function'&&who?avatar(who,64):'';
   const a=$('#after');a.innerHTML=`<div class="expl${pic?' pic':''}">${pic}<div><b></b><span></span>${card?'<p class="won"></p>':''}</div></div><div class="row" style="margin-top:18px"><button id="nx">${over?'Plus de vies…':st.i+1<n?(S?'Étape suivante':'Manche suivante'):(S?'Fin du niveau':'Voir mon résultat')}</button></div>`;
   a.querySelector('b').textContent=title;a.querySelector('span').textContent=txt;if(card)a.querySelector('.won').textContent=card;
+  if(S){if(over||st.i+1>=n)clearCur();else{st.i++;saveCur();st.i--}}
   $('#nx').onclick=()=>{st.i++;st.i<n&&!over?ask():(S?levelEnd():end())};$('#nx').focus({preventScroll:true});
 }
 /* Bloc « Suivez Direction 55 » affiché à la fin des parties */
@@ -836,12 +838,12 @@ const LV=[
  {t:"Électeur",th:"La République : symboles et institutions",n:7,b:()=>withBonus(shuffle([...fresh([...QR.slice(0,5),QR[7],...QR_SYM],5),...fresh(LYR_EASY,1)]).map(mkQcm),["Florian Philippot"])},
  {t:"Conseiller municipal",th:"La République : les grandes dates",n:5,b:()=>withBonus(fresh([QR[5],QR[6],QR[8],...QR_DATES],4).map(mkQcm),["David Lisnard"])},
  {t:"Maire",th:"L'élection présidentielle : les bases et comment voter",n:5,b:()=>shuffle([...fresh([...QP.slice(0,3),QP[5],...QP_BASE],3),...fresh(QVOTE,2)]).map(mkQcm)},
- {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:7,b:()=>withBonus(shuffle([...fresh([QP[3],QP[4],...QP.slice(6),...QP_REC],5),...fresh(LYR_HARD,1)]).map(mkQcm),["Francis Lalanne"])},
+ {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:7,b:()=>withBonus(shuffle([...fresh([QP[3],QP[4],...QP.slice(6),...QP_REC],6)]).map(mkQcm),["Francis Lalanne"])},
  {t:"Député",th:"Les présidents : qui suis-je ?",n:5,b:()=>withBonus(shuffle([...fresh(PRES,3).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)]),["Delphine Batho"])},
  {t:"Sénateur",th:"Les présidents : les classements",n:5,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle([...fresh(PRES,1).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm),...fresh(LYR_HARD,1).map(mkQcm)])]},
  {t:"Ministre",th:"Les candidats 2027 : première vague",n:8,b:()=>withBonus(shuffle(CAND.slice(0,7)).map(p=>mkWho(p,CAND,1)),["Fabien Roussel"])},
  {t:"Premier ministre",th:"Les candidats 2027 : seconde vague",n:6,b:()=>shuffle(CAND.slice(7)).map(p=>mkWho(p,CAND,1))},
- {t:"Candidat",th:"Spécial 2027 : le quiz",n:7,b:()=>withBonus(shuffle([...fresh([...QC,...QC2],3),...fresh(QVOTE,2),...fresh(LYR_HARD,1)]).map(mkQcm),["Anasse Kazib"])},
+ {t:"Candidat",th:"Spécial 2027 : le quiz",n:7,b:()=>withBonus(shuffle([...fresh([...QC,...QC2],4),...fresh(QVOTE,2)]).map(mkQcm),["Anasse Kazib"])},
  {t:"Président",th:"Le grand mélange : classements croisés",n:6,b:()=>withBonus(fresh([...CROSS,...CROSS2],5).map(mkCross),["Juan Branco"])}
 ];
 const NL=LV.length;
@@ -873,7 +875,8 @@ function soloMap(){
     <h2 style="font-size:clamp(26px,5vw,36px)">${fin?'Président·e du jeu':`Niveau ${cur+1} : ${L.t}`}</h2>
     <p style="margin:0">${fin?'Vous avez franchi les 10 niveaux. Touchez un niveau doré pour le rejouer.':`${L.n} étapes · 3 vies · touchez un niveau doré pour le rejouer`}</p>
     ${fin?'':`<div class="dots" style="justify-content:center;margin:0">${Array.from({length:L.n},()=>'<i></i>').join('')}</div>`}
-    <button class="play" id="${fin?'cert':'play'}">${fin?'Mon titre':'Jouer'}</button>
+    ${!fin&&getCur()?`<button class="play" id="resume">Reprendre le niveau ${getCur().lvl+1} (étape ${getCur().i+1} / ${getCur().qs.length})</button>`:''}
+    <button class="${!fin&&getCur()?'alt':'play'}" id="${fin?'cert':'play'}">${fin?'Mon titre':getCur()?'Recommencer ce niveau':'Jouer'}</button>
   </div>
   <h2 style="font-size:28px">Mes cartes candidats</h2>
   <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],(BONUS_INFO[m[0]]||'')+' · Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no${cardLv(n)<=solo.lvl?' get':''}" data-get="${cardLv(n)}"><b>?</b><small>À gagner au niveau ${cardLv(n)+1} · ${LV[cardLv(n)].t}${cardLv(n)<=solo.lvl?'<br><u>Touchez pour rejouer</u>':''}</small></div>`).join('')}</div>
@@ -882,13 +885,18 @@ function soloMap(){
   $('#cred').onclick=credits;
   const nm=()=>{const i=$('#pname');if(i&&i.value.trim()){solo.name=i.value.trim();saveSolo()}};
   if($('#play'))$('#play').onclick=()=>{nm();playLevel(cur)};
+  if($('#resume'))$('#resume').onclick=()=>{nm();resumeLevel()};
   app.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{nm();playLevel(+b.dataset.re)});
   if($('#cert'))$('#cert').onclick=cert;
   app.querySelectorAll('.album .get').forEach(d=>d.onclick=()=>{nm();playLevel(+d.dataset.get)});
   $('#back').onclick=home;
-  $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){solo={lvl:0,name:'',cards:[]};saveSolo();soloMap()}else{b.dataset.c=1;b.textContent='Confirmer : tout effacer'}};
+  $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){solo={lvl:0,name:'',cards:[]};saveSolo();clearCur();soloMap()}else{b.dataset.c=1;b.textContent='Confirmer : tout effacer'}};
 }
-function playLevel(i){track('solo-niveau-'+(i+1));st={mode:'solo',lvl:i,qs:LV[i].b(),i:0,score:0,ok:0,res:[],lives:3};scrollTo(0,0);ask()}
+function getCur(){try{const c=JSON.parse(localStorage.getItem('d55-cur')||'null');return c&&c.qs&&c.i<c.qs.length&&c.lives>0?c:null}catch(e){return null}}
+function saveCur(){try{if(st&&st.mode==='solo')localStorage.setItem('d55-cur',JSON.stringify(st))}catch(e){}}
+function clearCur(){try{localStorage.removeItem('d55-cur')}catch(e){}}
+function resumeLevel(){const c=getCur();if(!c)return soloMap();st=c;scrollTo(0,0);ask()}
+function playLevel(i){track('solo-niveau-'+(i+1));st={mode:'solo',lvl:i,qs:LV[i].b(),i:0,score:0,ok:0,res:[],lives:3};saveCur();scrollTo(0,0);ask()}
 function levelEnd(){
   const L=LV[st.lvl],n=st.qs.length,pass=st.lives>0;
   if(pass&&st.lvl===solo.lvl){solo.lvl++;saveSolo()}
@@ -897,7 +905,7 @@ function levelEnd(){
   app.innerHTML=`<section class="res"><div><p style="margin:0;font-weight:600">Niveau ${st.lvl+1} · ${L.t}</p>
   <div class="big num">${st.ok}/${n}</div><div style="margin:4px 0 8px">${hearts()}</div><div class="grade">${pass?(st.lvl<NL-1?`Promu : ${LV[st.lvl+1].t} !`:''):'Recalé !'}</div>
   <p>${pass?'Bien joué, la route du 55 continue.':'Plus de vies ! Les cartes gagnées sont gardées : retentez votre chance.'}</p>
-  <div class="row"><button id="go">${pass?'Niveau suivant':'Retenter le niveau'}</button><button class="alt" id="map">Voir la route</button></div>${FOLLOW}</div>
+  <div class="row"><button id="go">${pass?'Niveau suivant':'Retenter le niveau'}</button><button class="alt" id="map">Voir la route</button></div>${[2,6].includes(st.lvl)?FOLLOW:''}</div>
   <svg viewBox="0 0 400 120" role="img" aria-label="Progression sur la route du 55"><rect x="10" y="56" width="380" height="8" rx="4" fill="var(--line)"/>${LV.map((l,k)=>`<circle cx="${22+k*36}" cy="60" r="14" fill="${k<solo.lvl?'#1f8a4c':k===st.lvl?'#e5283a':'#c9cde0'}"/><text x="${22+k*36}" y="65" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="13" fill="#fff">${k+1}</text>`).join('')}<rect x="356" y="38" width="40" height="44" rx="8" fill="#1b2a8a"/><text x="376" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="16" fill="#fff">55</text></svg></section>`;
   $('#go').onclick=()=>playLevel(pass?Math.min(st.lvl+1,NL-1):st.lvl);$('#map').onclick=soloMap;
 }
@@ -1235,7 +1243,7 @@ function rHostMsg(m){
 }
 function rHostAnswer(k,ms){if(R&&R.phase==='q'&&!(MID in R.ans)){R.ans[MID]={k,ms};rHostCheck()}}
 function rHostCheck(){if(Object.keys(R.players).every(id=>id in R.ans))rReveal();else rSend('all',{t:'cnt',a:Object.keys(R.ans).length,p:Object.keys(R.players).length})}
-const RTH={pres:{t:'Les présidents',b:()=>[...QP,...QP_BASE,...QP_REC,...QPRES,...QR_SYM,...QHARD,...QNEW1.slice(0,16)]},cand:{t:'Spécial 2027',b:()=>[...QC,...QC2,...QNEW1.slice(20),...QVOTE,...QNEW1_V]},mix:{t:'Tout mélangé',b:()=>[...QR,...QR_SYM,...QR_DATES,...QP,...QP_BASE,...QP_REC,...QPRES,...QC2,...QHARD,...QNEW1,...LYR.filter((q,i)=>i%3===0)]}};
+const RTH={pres:{t:'Les présidents',b:()=>[...QP,...QP_BASE,...QP_REC,...QPRES,...QR_SYM,...QHARD,...QNEW1.slice(0,16)]},cand:{t:'Spécial 2027',b:()=>[...QC,...QC2,...QNEW1.slice(20),...QVOTE,...QNEW1_V]},mix:{t:'Tout mélangé',b:()=>[...QR,...QR_SYM,...QR_DATES,...QP,...QP_BASE,...QP_REC,...QPRES,...QC2,...QHARD,...QNEW1,...LYR.filter((q,i)=>i%9===0)]}};
 const RLV=[[1,'Facile'],[2,'Intermédiaire'],[3,'Difficile']];
 const rOpts=()=>`<div style="display:grid;gap:8px"><b style="text-align:center">Nombre de questions : <span id="rnqv">${R?R.nq:12}</span></b><input id="rnq" type="range" min="8" max="20" step="1" value="${R?R.nq:12}" style="width:100%;accent-color:#f5c542"></div>
   <div style="display:grid;gap:8px"><b style="text-align:center">Difficulté</b><div class="rlv">${RLV.map(([k,t])=>`<button type="button" class="${(R?R.lv:2)===k?'on':'alt'}" data-lv="${k}" aria-pressed="${(R?R.lv:2)===k}">${t}</button>`).join('')}</div></div>`;
