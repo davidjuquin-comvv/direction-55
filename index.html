@@ -1046,14 +1046,67 @@ const QHARD=[
 ["Depuis 1974, qui peut saisir le Conseil constitutionnel pour contrôler une loi ?",["Dix députés","60 députés ou 60 sénateurs","N'importe quel citoyen, directement","Seulement le président"],1,"Une réforme de 1974, sous Valéry Giscard d'Estaing. Depuis 2010, un justiciable peut aussi poser une question prioritaire de constitutionnalité, au cours d'un procès."],
 ["Combien de temps dure le mandat d'un député ?",["4 ans","5 ans","6 ans","7 ans"],1,"5 ans, sauf si l'Assemblée est dissoute avant."],
 ];
+/* Lot 2 (50 questions) : l'Élysée insolite et les mots de la politique. Format : [question, [réponses], index de la bonne, explication] */
+const QNEW2=[
+["Pour qui le palais de l'Élysée a-t-il été construit, entre 1718 et 1720 ?",["Pour Louis XIV","Pour le comte d'Évreux","Pour Napoléon","Pour un promoteur très en avance sur son temps"],1,"Pour Henri-Louis de La Tour d'Auvergne, comte d'Évreux. On l'appelait alors l'hôtel d'Évreux."],
+["Quelle célèbre marquise a été propriétaire du palais de l'Élysée ?",["Madame de Pompadour","La marquise de Sévigné","La marquise des Anges","Marquise Dubois, de la boulangerie d'en face"],0,"Madame de Pompadour, favorite de Louis XV, l'achète en 1753 et le fait redécorer."],
+["En quelle année l'Élysée devient-il pour la première fois la résidence d'un président de la République ?",["1789","1848","1905","1958"],1,"En décembre 1848 : l'Assemblée y installe Louis-Napoléon Bonaparte, tout juste élu président."],
+["Dans quel arrondissement de Paris se trouve l'Élysée ?",["Le 1er","Le 5e","Le 8e","Le 16e"],2,"Dans le 8e arrondissement, au 55, rue du Faubourg-Saint-Honoré."],
+["Quel événement historique s'est déroulé à l'Élysée le 22 juin 1815 ?",["Le sacre de Napoléon","La seconde abdication de Napoléon","La signature d'un traité de paix","Le premier bal du 14 Juillet"],1,"Revenu de Waterloo, Napoléon y signe sa seconde abdication, en faveur de son fils."],
+["Quel maréchal, beau-frère de Napoléon, a habité l'Élysée ?",["Joachim Murat","Michel Ney","Louis-Nicolas Davout","Jean Lannes"],0,"Joachim Murat et son épouse Caroline Bonaparte l'achètent en 1805 et le transforment."],
+["Quel salon de l'Élysée a servi de bureau à presque tous les présidents de la Ve République ?",["Le Salon doré","Le Salon vert pomme","Le Salon des glaces","Le Salon de thé"],0,"Le Salon doré, choisi comme bureau par le général de Gaulle."],
+["Quel président de la Ve République n'a pas installé son bureau dans le Salon doré ?",["Charles de Gaulle","Georges Pompidou","Valéry Giscard d'Estaing","François Mitterrand"],2,"Valéry Giscard d'Estaing a préféré une autre pièce. C'est l'exception parmi les présidents."],
+["Quel traité franco-allemand a été signé en 1963, dans le salon Murat de l'Élysée ?",["Le traité de Versailles","Le traité de l'Élysée","Le traité de Rome","Le traité de Maastricht"],1,"Le traité de l'Élysée, signé par Charles de Gaulle et Konrad Adenauer : le symbole de la réconciliation franco-allemande."],
+["Quel jour de la semaine se réunit habituellement le Conseil des ministres ?",["Le lundi","Le mercredi","Le vendredi, après la pétanque","Le samedi"],1,"Le mercredi matin, à l'Élysée, sous la présidence du chef de l'État."],
+["Comment s'appelle le poste de commandement souterrain de l'Élysée ?",["Le PC Jupiter","L'abri Marianne","Le bunker du Coq","La cave à fromages"],0,"Le PC Jupiter, un ancien abri de 1940. Il sert aujourd'hui aux conseils de défense."],
+["Dans quel département se trouve le fort de Brégançon, résidence d'été des présidents ?",["La Manche","Le Var","La Corse-du-Sud","La Gironde"],1,"Dans le Var, à Bormes-les-Mimosas. Il est résidence présidentielle depuis 1968."],
+["En 2013, l'Élysée a vendu aux enchères environ 1 200 bouteilles de sa cave. Pourquoi ?",["Pour payer le chauffage","Pour renouveler la cave avec l'argent de la vente","Parce que personne ne buvait de vin","Pour faire de la place aux sodas"],1,"Pour renouveler la cave sans dépenser d'argent public : environ un dixième des 12 000 bouteilles a été vendu chez Drouot."],
+["En 2017, le chien Nemo a rejoint l'Élysée. D'où venait-il ?",["D'un élevage de champions","D'un refuge de la SPA","D'un cadeau diplomatique","De la Garde républicaine"],1,"D'un refuge de la SPA, dans les Yvelines. C'est le premier chien de refuge adopté par un président en exercice."],
+["Le chien Nemo doit son nom à un célèbre personnage de Jules Verne. Lequel ?",["Phileas Fogg","Le capitaine Nemo","Michel Strogoff","Le poisson-clown"],1,"Le capitaine Nemo, de « Vingt mille lieues sous les mers ». Pas le poisson-clown du dessin animé !"],
+["Comment s'appelait la labrador de François Mitterrand ?",["Baltique","Méditerranée","Atlantique","Manche"],0,"Baltique, arrivée en 1987. Elle était présente lors de ses obsèques à Jarnac."],
+["Quel était le nom du bichon maltais de Jacques Chirac ?",["Sumo","Judo","Karaté","Bichon"],0,"Sumo, un petit bichon maltais qui a vécu à l'Élysée avec la famille Chirac."],
+["La labrador de François Hollande s'appelait Philae. Comme quoi ?",["Une île grecque","Le robot posé sur une comète en 2014","Une marque de croquettes","Une danseuse étoile"],1,"Comme le robot européen Philae, posé sur une comète en novembre 2014. La chienne a été offerte peu après."],
+["Quel corps assure les honneurs et la sécurité à l'Élysée ?",["La Garde républicaine","Les pompiers de Paris","La police municipale","Les mousquetaires du roi"],0,"La Garde républicaine, qui fait partie de la gendarmerie nationale."],
+["Comment les journalistes surnomment-ils souvent l'Élysée ?",["« Le Château »","« La Maison blanche »","« Le Bureau »","« La Bergerie »"],0,"« Le Château ». On parle par exemple d'une décision « venue du Château »."],
+["Quel ministère se trouve place Beauvau, juste en face de l'Élysée ?",["Le ministère de la Culture","Le ministère de l'Intérieur","Le ministère des Finances","Le ministère de la Pêche à la ligne"],1,"Le ministère de l'Intérieur. On dit d'ailleurs « Beauvau » pour parler du ministère."],
+["Quand peut-on visiter l'Élysée sans être invité ?",["Jamais","Lors des Journées européennes du patrimoine","Le 1er avril","En sonnant au 55"],1,"Lors des Journées européennes du patrimoine, en septembre. Pensez à réserver !"],
+["Quelle résidence de Versailles est utilisée par les présidents pour le week-end ?",["Le pavillon de la Lanterne","Le Petit Trianon","La galerie des Glaces","Le hameau de la Reine"],0,"Le pavillon de la Lanterne, au bord du parc du château de Versailles."],
+["D'où vient le nom de l'Élysée ?",["D'une princesse nommée Élise","Des Champs-Élysées tout proches","D'un mot latin qui veut dire « palais »","Du premier président"],1,"Des Champs-Élysées : le jardin du palais touchait leur extrémité."],
+["Dans la mythologie grecque, que sont les Champs Élysées ?",["Le séjour des héros après la mort","Un marché aux fleurs","Le jardin de Zeus","Une piste de course de chars"],0,"Le séjour des héros et des âmes vertueuses après la mort. Un nom ambitieux pour une avenue !"],
+["Depuis le PC Jupiter, sous l'Élysée, que peut notamment faire le président ?",["Regarder les matchs en paix","Ordonner l'emploi de la dissuasion nucléaire","Gérer la cave à vins","Voter en secret"],1,"C'est de là que le président peut donner l'ordre d'emploi de la force de dissuasion nucléaire. Il y réunit aussi des conseils de défense."],
+["D'où viennent les mots « gauche » et « droite » en politique ?",["De la place des députés dans l'Assemblée en 1789","Du sens de lecture des bulletins","De la main qui tient le stylo","D'un match de rugby"],0,"En 1789, les partisans du veto du roi s'assoient à droite du président de séance, leurs opposants à gauche."],
+["Le mot « candidat » vient du latin « candidus ». Que veut-il dire ?",["Sincère","Blanc","Pressé","Souriant"],1,"Blanc : à Rome, les candidats portaient une toge blanchie pour se faire remarquer."],
+["D'où vient le mot « ballottage » ?",["De « ballotte », une petite boule pour voter","D'un jeu de ballon","Du verbe « ballotter », être secoué en bateau","Du nom d'un député"],0,"D'une « ballotte », petite boule utilisée autrefois pour voter."],
+["Le mot « scrutin » vient du latin « scrutinium ». Que veut-il dire ?",["Fête","Examen attentif, fouille","Silence","Bulletin"],1,"Examen attentif, fouille : on « scrute » les votes."],
+["Le mot « urne » vient du latin « urna ». Que désignait-il ?",["Un vase","Une boîte aux lettres","Un coffre-fort","Une tirelire"],0,"Un vase. Les Romains s'en servaient notamment pour les votes et les tirages au sort."],
+["D'où vient l'expression « langue de bois » ?",["Du russe","De l'anglais","Du latin","Des menuisiers de l'Assemblée"],0,"Du russe, arrivée en français par le polonais. Elle désigne un discours figé, qui évite de répondre."],
+["Que veut dire « être élu dans un fauteuil » ?",["Être élu sans se déplacer","Être élu très facilement","Être élu le plus âgé","Être élu à la place d'un autre"],1,"Être élu très facilement, sans réel adversaire."],
+["Que veut dire « retourner sa veste » ?",["Changer d'avis ou de camp","Avoir froid","Se préparer pour une cérémonie","Recoudre un bouton"],0,"Changer d'opinion ou de camp, souvent par intérêt."],
+["Que veut dire « avoir le vent en poupe » ?",["Être en retard","Être dans une période favorable","Avoir mal au dos","Partir en mer"],1,"Être favorisé par les circonstances, comme un bateau poussé par le vent arrière."],
+["En quelle année l'isoloir devient-il obligatoire en France ?",["1848","1913","1945","1981"],1,"La loi du 29 juillet 1913 impose l'isoloir et l'enveloppe, pour garantir le secret du vote. Ils sont utilisés aux élections de 1914."],
+["Qu'est-ce qu'un « tract » ?",["Une petite feuille distribuée pour faire connaître des idées","Un tracteur électoral","Un discours de plus de deux heures","Un bulletin de vote annulé"],0,"Une feuille ou un petit document distribué dans la rue ou les boîtes aux lettres, pendant une campagne par exemple."],
+["Que désigne le mot « quinquennat » ?",["Un mandat de 5 ans","Un mandat de 15 ans","Un gouvernement de 5 ministres","Un repas de 5 plats"],0,"Un mandat de 5 ans. C'est la durée du mandat présidentiel depuis 2002."],
+["Comment a-t-on remplacé le septennat par le quinquennat ?",["Par un décret du président","Par un référendum, en 2000","Par un vote du Sénat seul","Par tirage au sort"],1,"Par le référendum du 24 septembre 2000. Le « oui » l'emporte largement."],
+["Comment surnomme-t-on le siège du président de l'Assemblée nationale ?",["Le trône","Le perchoir","Le nid","Le balcon"],1,"Le perchoir, car il est installé en hauteur, face aux députés."],
+["Que veut dire le mot « hémicycle » ?",["Une demi-sphère","Un demi-cercle","Une bicyclette","Un tour de piste"],1,"Un demi-cercle : c'est la forme de la salle où siègent les députés."],
+["Que veut dire le mot « démocratie », venu du grec ?",["Le pouvoir du peuple","Le pouvoir des sages","Le pouvoir des riches","Le pouvoir des moutons"],0,"Le pouvoir (« kratos ») du peuple (« dêmos »)."],
+["Le mot « république » vient du latin « res publica ». Que veut-il dire ?",["La chose publique","La place publique","Le roi du public","La fête publique"],0,"La chose publique, ce qui appartient à tous."],
+["Le mot « président » vient du latin « praesidere ». Que veut-il dire ?",["Être assis devant, diriger","Parler fort","Être élu","Porter une écharpe"],0,"Être assis devant, en tête : celui qui préside."],
+["Le mot « ministre » vient du latin « minister ». Que voulait-il dire ?",["Chef","Serviteur","Savant","Messager"],1,"Serviteur : le ministre est au service de l'État."],
+["Les bulletins blancs sont-ils comptés dans les « suffrages exprimés » ?",["Oui, depuis toujours","Non, ils sont comptés à part depuis 2014","Oui, seulement au second tour","Non, ils sont jetés"],1,"Depuis une loi de 2014, ils sont comptés à part et publiés, mais ils ne font pas partie des suffrages exprimés."],
+["Comment appelle-t-on les électeurs qui comptent les bulletins, le soir du vote ?",["Les scrutateurs","Les compteurs","Les dépouilleurs officiels","Les comptables"],0,"Les scrutateurs : des électeurs volontaires qui participent au dépouillement. Tout électeur peut se proposer."],
+["Au sens figuré, que veut dire « battre la campagne » ?",["Gagner une élection","Divaguer, perdre le fil","Courir dans les champs","Faire les marchés"],1,"Divaguer, laisser son esprit vagabonder. Rien à voir avec une campagne électorale !"],
+["En politique, que veut dire « être parachuté » ?",["Arriver en retard","Être candidat dans une région où l'on n'a pas d'attache","Sauter d'un avion pendant un meeting","Être nommé ministre par surprise"],1,"Être envoyé par son parti comme candidat dans une circonscription où l'on n'a pas de racines."],
+["Comment appelle-t-on le fait de ne pas aller voter ?",["L'abstention","L'absence","L'exemption","La sieste"],0,"L'abstention. Le taux d'abstention est le pourcentage d'inscrits qui n'ont pas voté."],
+];
 /* Pour ajouter un lot : {from:'AAAA-MM-JJ',g:[questions générales],v:[questions sur le vote]}. Il entre dans le défi à cette date, pour tout le monde. */
-const DBATCH=[{from:'2026-12-18',g:QNEW1,v:QNEW1_V}];
+const DBATCH=[{from:'2026-12-18',g:QNEW1,v:QNEW1_V},{from:'2026-12-21',g:QNEW2}];
 /* ---------- Niveau de difficulté de chaque question : 1 facile, 2 intermédiaire, 3 difficile ---------- */
 const DIFF=new Map();
 function tagLv(a,s){a.forEach((q,i)=>DIFF.set(q,+s[i]||2))}
 tagLv(QP,'2223223233');tagLv(QC,'3213222121');tagLv(QR,'111222212');tagLv(QR_SYM,'11111322223332');tagLv(QR_DATES,'123232222121');
 tagLv(QP_BASE,'221121212');tagLv(QP_REC,'12232321');tagLv(QPRES,'12112132');tagLv(QC2,'21222222');tagLv(QVOTE,'2121233222121223');
-tagLv(QNEW1,'233222323212233221112323321');tagLv(QNEW1_V,'221');tagLv(QHARD,'333333333333333332');
+tagLv(QNEW1,'233222323212233221112323321');tagLv(QNEW1_V,'221');tagLv(QHARD,'333333333333333332');tagLv(QNEW2,'22323323213221122212212222223322111212112211233222');
 const lvOf=q=>DIFF.get(q)||2;
 /* Tire n questions du niveau voulu ; s'il en manque, complète avec le niveau le plus proche */
 function pickLv(pool,lv,n){
@@ -1243,7 +1296,7 @@ function rHostMsg(m){
 }
 function rHostAnswer(k,ms){if(R&&R.phase==='q'&&!(MID in R.ans)){R.ans[MID]={k,ms};rHostCheck()}}
 function rHostCheck(){if(Object.keys(R.players).every(id=>id in R.ans))rReveal();else rSend('all',{t:'cnt',a:Object.keys(R.ans).length,p:Object.keys(R.players).length})}
-const RTH={pres:{t:'Les présidents',b:()=>[...QP,...QP_BASE,...QP_REC,...QPRES,...QR_SYM,...QHARD,...QNEW1.slice(0,16)]},cand:{t:'Spécial 2027',b:()=>[...QC,...QC2,...QNEW1.slice(20),...QVOTE,...QNEW1_V]},mix:{t:'Tout mélangé',b:()=>[...QR,...QR_SYM,...QR_DATES,...QP,...QP_BASE,...QP_REC,...QPRES,...QC2,...QHARD,...QNEW1,...LYR.filter((q,i)=>i%9===0)]}};
+const RTH={pres:{t:'Les présidents',b:()=>[...QP,...QP_BASE,...QP_REC,...QPRES,...QR_SYM,...QHARD,...QNEW1.slice(0,16),...QNEW2]},cand:{t:'Spécial 2027',b:()=>[...QC,...QC2,...QNEW1.slice(20),...QVOTE,...QNEW1_V]},mix:{t:'Tout mélangé',b:()=>[...QR,...QR_SYM,...QR_DATES,...QP,...QP_BASE,...QP_REC,...QPRES,...QC2,...QHARD,...QNEW1,...QNEW2,...LYR.filter((q,i)=>i%9===0)]}};
 const RLV=[[1,'Facile'],[2,'Intermédiaire'],[3,'Difficile']];
 const rOpts=()=>`<div style="display:grid;gap:8px"><b style="text-align:center">Nombre de questions : <span id="rnqv">${R?R.nq:12}</span></b><input id="rnq" type="range" min="8" max="20" step="1" value="${R?R.nq:12}" style="width:100%;accent-color:#f5c542"></div>
   <div style="display:grid;gap:8px"><b style="text-align:center">Difficulté</b><div class="rlv">${RLV.map(([k,t])=>`<button type="button" class="${(R?R.lv:2)===k?'on':'alt'}" data-lv="${k}" aria-pressed="${(R?R.lv:2)===k}">${t}</button>`).join('')}</div></div>`;
