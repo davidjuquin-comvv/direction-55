@@ -265,6 +265,7 @@ input[type=text]{background:#0a1446;color:#fff;border-color:#3a4fb8}
 @media(max-width:600px){.node{width:28px;height:28px;font-size:14px;border-width:2px}.node svg{width:14px;height:14px}.node.cur{box-shadow:0 0 0 3px #ffd45c55,0 0 12px #ffd45c}.path .lk{min-width:2px;height:3px}}
 .play{width:min(100%,420px);font-size:28px;min-height:64px}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+.modes{display:grid;gap:14px}.mode{display:flex;gap:18px;align-items:center;text-align:left;width:100%;padding:18px 20px;border-radius:20px;background:#2a3fc4;color:#fff;border:3px solid #3a4fb8}.mode.rec{border-color:#ffe27a}.mode .mi{font-size:40px}.mode b{font-size:24px}.mode em{font-style:normal;font-size:14px;background:#ffe27a;color:#14206b;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:3px}.mode small{display:block;font-weight:600;margin-top:4px;opacity:.95}.mode .ms{color:#ffe27a;font-weight:800}
 </style>
 </head>
 <body>
@@ -456,6 +457,7 @@ const ORD={
 const GR=[[0,"Descendu au premier arrêt"],[300,"Coincé dans les bouchons"],[500,"Arrivé rue du Faubourg-Saint-Honoré"],[700,"Devant la grille du 55"],[900,"Bienvenue au 55 !"]];
 const YES=["Feu vert !","Ça roule !","Le 55 se rapproche.","Prochain arrêt : l'Élysée.","Le Conseil constitutionnel valide."],NO=["Feu rouge.","Demi-tour !","Vous avez raté l'arrêt.","Bulletin nul.","Mauvaise sortie."];
 const T=15,TW=21,N=10;
+const tmul=()=>typeof st==='object'&&st&&st.mode==='solo'?({1:1.5,3:.75}[st.diff]||1):1;
 const $=s=>document.querySelector(s),app=$('#app');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
@@ -488,8 +490,8 @@ function home(){
   $('#m-day').onclick=daily;$('#m-room').onclick=()=>salle();{const dd=getDaily();if(dd&&dd.d===today())$('#day-sub').textContent=`Fait aujourd'hui : ${dd.res.filter(Boolean).length}/5. Touchez pour revoir et partager votre résultat.`}
   paintMute();
   if(m){const d=$('#defi');d.hidden=false;d.textContent=`Un ami vous défie en mode ${m[1]==='pres'?'« Les présidents »':'« Spécial 2027 »'} : il a fait ${m[2]} points. Ferez-vous mieux ?`}
-  $('#m-vote').onclick=vote;$('#m-solo').onclick=soloMap;paintInstall();$('#m-legal').onclick=e=>{e.preventDefault();legal()};$('#m-cred').onclick=e=>{e.preventDefault();credits()};
-  if(solo.lvl>0||getCur())$('#solo-sub').textContent=solo.lvl>=NL?'Vous êtes Président·e du jeu ! Rejouez pour compléter votre collection.':(getCur()?`Niveau ${getCur().lvl+1} en cours : étape ${getCur().i+1} sur ${getCur().qs.length}. `:`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. `)+`${solo.cards.length} cartes candidats sur ${ALLC}.`;
+  $('#m-vote').onclick=vote;$('#m-solo').onclick=soloModes;paintInstall();$('#m-legal').onclick=e=>{e.preventDefault();legal()};$('#m-cred').onclick=e=>{e.preventDefault();credits()};
+  if(solo.lvl>0||getCur())$('#solo-sub').textContent=(solo.diff?`Mode ${MODES[solo.diff].n} · `:'')+(solo.lvl>=NL?'Vous êtes Président·e du jeu ! Rejouez pour compléter votre collection.':(getCur()?`Niveau ${getCur().lvl+1} en cours : étape ${getCur().i+1} sur ${getCur().qs.length}. `:`Reprendre au niveau ${solo.lvl+1} : ${LV[solo.lvl].t}. `)+`${solo.cards.length} cartes candidats sur ${ALLC}.`);
   $('#m-pres').onclick=()=>start('pres');$('#m-2027').onclick=()=>start('cand');
 }
 /* construit une partie : 5 QCM, 3 « Qui suis-je ? », 2 classements */
@@ -516,13 +518,13 @@ function ask(){
   if(q.t==='qcm'){
     if(q.m)bgMusic(true);
     app.innerHTML=head(q.m?'🎵 Marseillaise':'QCM')+`<div class="time"><i id="tb"></i></div><h2 class="q">${q.q}</h2><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
-    const t0=runTimer(T,null,()=>choose(-1));
-    const choose=k=>{clearInterval(timer);if(q.m)bgMusic(false);const left=Math.max(0,T-(performance.now()-t0)/1000);const good=k>=0&&q.o[k].c;reveal(k);finish(good?50+Math.round(left/T*50):0,k<0,q.e)};
+    const TT=Math.round(T*tmul()),t0=runTimer(TT,null,()=>choose(-1));
+    const choose=k=>{clearInterval(timer);if(q.m)bgMusic(false);const left=Math.max(0,TT-(performance.now()-t0)/1000);const good=k>=0&&q.o[k].c;reveal(k);finish(good?50+Math.round(left/TT*50):0,k<0,q.e)};
     bind(choose);
   }else if(q.t==='who'){
     app.innerHTML=head('Qui suis-je\u00a0?')+`<div class="time"><i id="tb"></i></div><h2 class="q">Qui suis-je ? Moins il vous faut d'indices, plus vous marquez.</h2><ol class="clues">${q.c.map((c,i)=>`<li class="${i?'wait':''}">${c}</li>`).join('')}</ol><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${o.t}</button>`).join('')}</div><div id="after"></div>`;
     let shown=1;const lis=app.querySelectorAll('.clues li');
-    runTimer(TW,el=>{const n=Math.min(3,1+Math.floor(el/7));while(shown<n){lis[shown++].classList.remove('wait')}},()=>choose(-1));
+    runTimer(Math.round(TW*tmul()),el=>{const n=Math.min(3,1+Math.floor(el/(7*tmul())));while(shown<n){lis[shown++].classList.remove('wait')}},()=>choose(-1));
     const choose=k=>{clearInterval(timer);lis.forEach(l=>l.classList.remove('wait'));const good=k>=0&&q.o[k].c;reveal(k);finish(good?[100,70,40][shown-1]:0,k<0,(good?`Trouvé avec ${shown} indice${shown>1?'s':''}. `:'')+q.e)};
     bind(choose);
   }else{
@@ -530,7 +532,7 @@ function ask(){
     const order=[],btns=[...app.querySelectorAll('.opts button')],okb=$('#ok');
     const paint=()=>{btns.forEach((b,k)=>{const p=order.indexOf(k);b.querySelector('span').textContent=p<0?'·':p+1;b.classList.toggle('pick',p>=0)});okb.disabled=order.length<btns.length};
     btns.forEach((b,k)=>b.onclick=()=>{const p=order.indexOf(k);p<0?order.push(k):order.splice(p,1);paint()});
-    const t0=runTimer(30,null,()=>validate());
+    const t0=runTimer(Math.round(30*tmul()),null,()=>validate());
     const validate=()=>{clearInterval(timer);okb.remove();let right=0;
       btns.forEach((b,k)=>{b.disabled=true;b.classList.remove('pick');const p=order.indexOf(k),sp=q.sol.indexOf(q.items[k].t);if(p===sp){right++;b.classList.add('good')}else b.classList.add('bad');b.querySelector('span').textContent=sp+1;b.querySelector('div').innerHTML=`${q.items[k].t}<small>${q.items[k].l}</small>`});
       btns.sort((a,b)=>q.sol.indexOf(q.items[+a.dataset.k].t)-q.sol.indexOf(q.items[+b.dataset.k].t)).forEach(b=>b.parentNode.append(b));
@@ -822,7 +824,7 @@ const whoPick=(p,pool)=>{const others=shuffle(pool.filter(x=>x!==p)),W=others.fi
   const nW=p.f?Math.min(W.length,1+(Math.random()<.4?1:0)):(Math.random()<.5&&W.length>=2?2:0);
   return shuffle([...W.slice(0,nW),...M.slice(0,3-nW)]).slice(0,3)};
 const mkWho=(p,pool,card)=>({t:'who',c:p.c,o:shuffle([p,...whoPick(p,pool)]).map(x=>({t:x.n,c:x===p})),e:p.e||`C'était ${p.n}.`,card:card?p.n:null});
-const mkOrd=(r,people)=>{const pool=shuffle(people.filter(p=>r.k(p)!=null)),items=[],seen=new Set();for(const p of pool){const v=r.k(p);if(!seen.has(v)){seen.add(v);items.push(p)}if(items.length===4)break}
+const mkOrd=(r,people,nI=4)=>{const pool=shuffle(people.filter(p=>r.k(p)!=null)),items=[],seen=new Set();for(const p of pool){const v=r.k(p);if(!seen.has(v)){seen.add(v);items.push(p)}if(items.length===nI)break}
   const sorted=items.slice().sort((a,b)=>(r.k(a)<r.k(b)?-1:1)*(r.asc?1:-1));return{t:'order',q:r.q,items:shuffle(items).map(p=>({t:p.n,l:r.lab(p)})),sol:sorted.map(p=>p.n)}};
 const mkCross=c=>({t:'order',q:c[0],items:shuffle(c[1].map(([t,l])=>({t,l}))),sol:c[1].map(x=>x[0]),note:c[2]});
 const withBonus=(steps,names)=>{const out=steps.slice();names.forEach(nm=>{const m=MINI.find(x=>x[0]===nm);out.splice(1+Math.floor(Math.random()*out.length),0,mkMini(m))});return out};
@@ -831,7 +833,8 @@ const withBonus=(steps,names)=>{const out=steps.slice();names.forEach(nm=>{const
 const qid=x=>Array.isArray(x)?(typeof x[0]==='string'?x[0]:x[1]):(x.n||JSON.stringify(x).slice(0,80));
 function fresh(pool,n){
   const seen=solo.seen||(solo.seen={});
-  const out=shuffle(pool).sort((a,b)=>(seen[qid(a)]||0)-(seen[qid(b)]||0)).slice(0,n);
+  const tg=solo.diff===1?1:solo.diff===3?3:0,dd=x=>tg&&Array.isArray(x)?Math.abs(lvOf(x)-tg):0;
+  const out=shuffle(pool).sort((a,b)=>(dd(a)-dd(b))||((seen[qid(a)]||0)-(seen[qid(b)]||0))).slice(0,n);
   const now=Date.now();out.forEach((x,i)=>seen[qid(x)]=now+i);
   const keys=Object.keys(seen);if(keys.length>600)keys.sort((a,b)=>seen[a]-seen[b]).slice(0,keys.length-600).forEach(k=>delete seen[k]);
   saveSolo();return out;
@@ -854,12 +857,12 @@ const LYR=(()=>{const out=[];MARSEILLAISE.forEach(([nom,v,fait],ci)=>{for(let i=
   out.push([`🎵 La Marseillaise, ${nom}. Après « ${v[i-1].replace(/[,;]$/,'')} », quelle est la suite ?`,opts,opts.indexOf(v[i]),`« ${v[i-1].replace(/[,;]$/,'')} / ${v[i]} » ${fait} Paroles de Rouget de Lisle, 1792.`,1,ci])}});return out})();
 const LYR_EASY=LYR.filter(q=>q[5]<2),LYR_HARD=LYR.filter(q=>q[5]>=2);
 const LV=[
- {t:"Électeur",th:"La République : symboles et institutions",n:7,b:()=>withBonus(shuffle([...fresh([...QR.slice(0,5),QR[7],...QR_SYM],5),...fresh(LYR_EASY,1)]).map(mkQcm),["Florian Philippot"])},
+ {t:"Électeur",th:"La République : symboles et institutions",n:7,b:()=>withBonus(shuffle([...fresh([...QR.slice(0,5),QR[7],...QR_SYM],5),...fresh(solo.diff===3?LYR_HARD:LYR_EASY,1)]).map(mkQcm),["Florian Philippot"])},
  {t:"Conseiller municipal",th:"La République : les grandes dates",n:5,b:()=>withBonus(fresh([QR[5],QR[6],QR[8],...QR_DATES],4).map(mkQcm),["David Lisnard"])},
  {t:"Maire",th:"L'élection présidentielle : les bases et comment voter",n:5,b:()=>shuffle([...fresh([...QP.slice(0,3),QP[5],...QP_BASE],3),...fresh(QVOTE,2)]).map(mkQcm)},
  {t:"Conseiller régional",th:"L'élection présidentielle : records et anecdotes",n:7,b:()=>withBonus(shuffle([...fresh([QP[3],QP[4],...QP.slice(6),...QP_REC],6)]).map(mkQcm),["Francis Lalanne"])},
  {t:"Député",th:"Les présidents : qui suis-je ?",n:5,b:()=>withBonus(shuffle([...fresh(PRES,3).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm)]),["Delphine Batho"])},
- {t:"Sénateur",th:"Les présidents : les classements",n:5,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES)),...shuffle([...fresh(PRES,1).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm),...fresh(LYR_HARD,1).map(mkQcm)])]},
+ {t:"Sénateur",th:"Les présidents : les classements",n:5,b:()=>[...shuffle(ORD.pres).slice(0,2).map(r=>mkOrd(r,PRES,solo.diff===1?3:4)),...shuffle([...fresh(PRES,1).map(p=>mkWho(p,PRES)),...fresh(QPRES,1).map(mkQcm),...fresh(solo.diff===1?LYR_EASY:LYR_HARD,1).map(mkQcm)])]},
  {t:"Ministre",th:"Les candidats 2027 : première vague",n:8,b:()=>withBonus(shuffle(CAND.slice(0,7)).map(p=>mkWho(p,CAND,1)),["Fabien Roussel"])},
  {t:"Premier ministre",th:"Les candidats 2027 : seconde vague",n:6,b:()=>shuffle(CAND.slice(7)).map(p=>mkWho(p,CAND,1))},
  {t:"Candidat",th:"Spécial 2027 : le quiz",n:7,b:()=>withBonus(shuffle([...fresh([...QC,...QC2],4),...fresh(QVOTE,2)]).map(mkQcm),["Anasse Kazib"])},
@@ -870,10 +873,24 @@ const TOTAL=LV.reduce((a,l)=>a+l.n,0);
 let solo={lvl:0,name:'',cards:[]};
 try{solo=Object.assign(solo,JSON.parse(localStorage.getItem('d55-solo')||'{}'))}catch(e){}
 if(!solo.v){solo.lvl=Math.min((solo.lvl||0)*2,10);solo.v=2;try{localStorage.setItem('d55-solo',JSON.stringify(solo))}catch(e){}}
-function saveSolo(){try{localStorage.setItem('d55-solo',JSON.stringify(solo))}catch(e){}}
+if(!solo.prog){solo.prog={1:0,2:solo.lvl||0,3:0};solo.diff=(solo.lvl||0)>0||localStorage.getItem('d55-cur')?2:0;solo.done=solo.lvl>=10?{2:1}:{};try{localStorage.setItem('d55-solo',JSON.stringify(solo))}catch(e){}}
+function saveSolo(){if(solo.diff&&solo.prog)solo.prog[solo.diff]=solo.lvl;try{localStorage.setItem('d55-solo',JSON.stringify(solo))}catch(e){}}
+const MODES={1:{n:'Facile',i:'🌱',d:'Des questions plus simples, 4 vies et plus de temps pour répondre.'},2:{n:'Intermédiaire',i:'⭐',d:'Le parcours classique : 3 vies et le temps normal.'},3:{n:'Expert',i:'🔥',d:'Les questions les plus difficiles et moins de temps. Pour les fins connaisseurs !'}};
+function setDiff(d){if(solo.diff)solo.prog[solo.diff]=solo.lvl;solo.diff=d;solo.lvl=solo.prog[d]||0;saveSolo();track('solo-mode-'+['','facile','intermediaire','expert'][d])}
+function soloModes(){
+  clearInterval(timer);scrollTo(0,0);const c=getCur();
+  const stat=d=>{const pr=d===solo.diff?solo.lvl:(solo.prog[d]||0);return solo.done&&solo.done[d]?'✅ Terminé : vous êtes Président·e du jeu':c&&(c.diff||2)===d?`Niveau ${c.lvl+1} en cours`:pr>0?`Niveau ${Math.min(pr+1,NL)} sur ${NL}`:'Pas encore commencé'};
+  const nextUp=!(solo.done||{})[1]?1:!(solo.done||{})[2]?2:3;
+  app.innerHTML=`<section style="display:grid;gap:18px"><h1>La route du 55</h1><p style="margin:0">Choisissez votre mode. Réussissez la route en Facile, puis tentez Intermédiaire et Expert : trois routes pour devenir un·e vrai·e Président·e du jeu !</p>
+  <div class="modes">${[1,2,3].map(d=>`<button class="mode${d===nextUp?' rec':''}" data-d="${d}"><span class="mi">${MODES[d].i}</span><span><b>${MODES[d].n}</b>${d===nextUp?' <em>conseillé</em>':''}<small>${MODES[d].d}</small><small class="ms">${stat(d)}</small></span></button>`).join('')}</div>
+  <p class="small" style="margin:0">Vos cartes candidats sont communes aux trois modes.</p>
+  <div class="row"><button class="alt" id="back">Retour à l'accueil</button></div></section>`;
+  app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{setDiff(+b.dataset.d);soloMap()});
+  $('#back').onclick=home;
+}
 const need=n=>Math.ceil(n*.6);
 const heart=on=>`<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5C3 14.5 1 10 1 7A5.5 5.5 0 0 1 12 4.6 5.5 5.5 0 0 1 23 7c0 3-2 7.5-11 13.5Z" fill="${on?'#ff3b4e':'#26357e'}" stroke="${on?'#fff':'#3a4fb8'}" stroke-width="1.6"/></svg>`;
-const hearts=()=>`<span class="hearts" aria-label="${st.lives} vie${st.lives>1?'s':''} restante${st.lives>1?'s':''}">${[0,1,2].map(i=>heart(i<st.lives)).join('')}</span>`;
+const hearts=()=>`<span class="hearts" aria-label="${st.lives} vie${st.lives>1?'s':''} restante${st.lives>1?'s':''}">${Array.from({length:st.max||3},(x,i)=>heart(i<st.lives)).join('')}</span>`;
 function soloHead(label){const L=LV[st.lvl],n=st.qs.length,before=LV.slice(0,st.lvl).reduce((a,l)=>a+l.n,0);
   return`<div class="top"><span><span class="tag">Niveau ${st.lvl+1} · ${L.t}</span> ${st.qs[st.i].bonus?'<span class="tag" style="background:var(--ok)">Carte bonus</span>':label}</span>${hearts()}</div>
   <div class="top" style="margin-bottom:4px"><span class="small" style="margin:0">Route du 55 : étape ${before+st.i+1} sur ${TOTAL}</span><span class="num" id="sc">Étape ${st.i+1} / ${n}</span></div>
@@ -882,26 +899,29 @@ const lockSvg=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" wi
 const flagSvg=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="2" height="19" fill="#5a3a00"/><rect x="6" y="4" width="5" height="10" fill="#1d3aa8"/><rect x="11" y="4" width="5" height="10" fill="#fff"/><rect x="16" y="4" width="5" height="10" fill="#e5283a"/></svg>`;
 function soloMap(){
   clearInterval(timer);scrollTo(0,0);
-  const done=Math.min(solo.lvl,NL),cur=Math.min(done,NL-1),L=LV[cur],fin=done>=NL;
+  if(!solo.diff)return soloModes();
+  const done=Math.min(solo.lvl,NL),cur=Math.min(done,NL-1),L=LV[cur],fin=done>=NL,CC=getCur()&&(getCur().diff||2)===solo.diff?getCur():null;
   const nodes=LV.map((l,i)=>i<done?`<button class="node done" data-re="${i}" aria-label="Rejouer le niveau ${i+1} : ${l.t}">${i+1}</button>`:i===done?`<span class="node cur" aria-label="Niveau ${i+1}, à jouer">${i+1}</span>`:`<span class="node" aria-label="Niveau ${i+1}, verrouillé">${lockSvg}</span>`);
   const path=nodes.map((n,i)=>n+`<i class="lk${i<done?' on':''}"></i>`).join('')+`<span class="node goal${fin?'':' lockd'}" aria-label="L'Élysée">${flagSvg}</span>`;
   app.innerHTML=`<section style="display:grid;gap:22px">
   <div class="row" style="justify-content:space-between"><h1>La route du 55</h1><span class="pill">${solo.cards.length} / ${ALLC} cartes</span></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="pill">Mode ${MODES[solo.diff].i} ${MODES[solo.diff].n}</span><button class="alt" id="chmode">Changer de mode</button></div>
   ${solo.name?'':`<label style="display:grid;gap:6px" for="pname">Votre nom de candidat, pour le titre final<input type="text" id="pname" maxlength="30" placeholder="Par exemple : Camille"></label>`}
   <div class="panel">
     <span class="pill">${fin?'Bienvenue au 55 !':L.th}</span>
     <div class="path">${path}</div>
     <h2 style="font-size:clamp(26px,5vw,36px)">${fin?'Président·e du jeu':`Niveau ${cur+1} : ${L.t}`}</h2>
-    <p style="margin:0">${fin?'Vous avez franchi les 10 niveaux. Touchez un niveau doré pour le rejouer.':`${L.n} étapes · 3 vies · touchez un niveau doré pour le rejouer`}</p>
+    <p style="margin:0">${fin?'Vous avez franchi les 10 niveaux. Touchez un niveau doré pour le rejouer.':`${L.n} étapes · ${solo.diff===1?4:3} vies · touchez un niveau doré pour le rejouer`}</p>
     ${fin?'':`<div class="dots" style="justify-content:center;margin:0">${Array.from({length:L.n},()=>'<i></i>').join('')}</div>`}
-    ${!fin&&getCur()?`<button class="play" id="resume">Reprendre le niveau ${getCur().lvl+1} (étape ${getCur().i+1} / ${getCur().qs.length})</button>`:''}
-    <button class="${!fin&&getCur()?'alt':'play'}" id="${fin?'cert':'play'}">${fin?'Mon titre':getCur()?'Recommencer ce niveau':'Jouer'}</button>
+    ${!fin&&CC?`<button class="play" id="resume">Reprendre le niveau ${CC.lvl+1} (étape ${CC.i+1} / ${CC.qs.length})</button>`:''}
+    <button class="${!fin&&CC?'alt':'play'}" id="${fin?'cert':'play'}">${fin?'Mon titre':CC?'Recommencer ce niveau':'Jouer'}</button>
+    ${fin&&solo.diff<3?`<button class="play" id="nextmode">Passer au mode ${MODES[solo.diff+1].i} ${MODES[solo.diff+1].n}</button>`:''}
   </div>
   <h2 style="font-size:28px">Mes cartes candidats</h2>
   <div class="album">${[...CAND.map(p=>[p.n,p.c[2]]),...MINI.map(m=>[m[0],(BONUS_INFO[m[0]]||'')+' · Carte bonus'])].sort((x,y)=>{const k=n=>(n.endsWith('Le Pen')?'Le Pen':n.split(' ').pop());return k(x[0]).localeCompare(k(y[0]),'fr',{sensitivity:'base'})}).map(([n,d])=>solo.cards.includes(n)?`<div>${avatar(n,56)}<b>${n}</b><small>${d}</small></div>`:`<div class="no${cardLv(n)<=solo.lvl?' get':''}" data-get="${cardLv(n)}"><b>?</b><small>À gagner au niveau ${cardLv(n)+1} · ${LV[cardLv(n)].t}${cardLv(n)<=solo.lvl?'<br><u>Touchez pour rejouer</u>':''}</small></div>`).join('')}</div>
   <p class="small" style="margin:0">Personnalités annoncées selon la presse en décembre 2026 ; la liste officielle sera publiée par le Conseil constitutionnel. Votre progression reste sur cet appareil.</p>
   <div class="row"><button class="alt" id="back">Retour à l'accueil</button><button class="alt" id="reset">Recommencer la route</button><button class="alt" id="cred">Crédits photos</button></div></section>`;
-  $('#cred').onclick=credits;
+  $('#cred').onclick=credits;$('#chmode').onclick=soloModes;if($('#nextmode'))$('#nextmode').onclick=()=>{setDiff(solo.diff+1);soloMap()};
   const nm=()=>{const i=$('#pname');if(i&&i.value.trim()){solo.name=i.value.trim();saveSolo()}};
   if($('#play'))$('#play').onclick=()=>{nm();playLevel(cur)};
   if($('#resume'))$('#resume').onclick=()=>{nm();resumeLevel()};
@@ -909,13 +929,13 @@ function soloMap(){
   if($('#cert'))$('#cert').onclick=cert;
   app.querySelectorAll('.album .get').forEach(d=>d.onclick=()=>{nm();playLevel(+d.dataset.get)});
   $('#back').onclick=home;
-  $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){solo={lvl:0,name:'',cards:[]};saveSolo();clearCur();soloMap()}else{b.dataset.c=1;b.textContent='Confirmer : tout effacer'}};
+  $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){solo={lvl:0,name:'',cards:[],v:2,prog:{1:0,2:0,3:0},diff:0,done:{}};saveSolo();clearCur();soloModes()}else{b.dataset.c=1;b.textContent='Confirmer : tout effacer (3 modes)'}};
 }
 function getCur(){try{const c=JSON.parse(localStorage.getItem('d55-cur')||'null');return c&&c.qs&&c.i<c.qs.length&&c.lives>0?c:null}catch(e){return null}}
 function saveCur(){try{if(st&&st.mode==='solo')localStorage.setItem('d55-cur',JSON.stringify(st))}catch(e){}}
 function clearCur(){try{localStorage.removeItem('d55-cur')}catch(e){}}
-function resumeLevel(){const c=getCur();if(!c)return soloMap();st=c;scrollTo(0,0);ask()}
-function playLevel(i){track('solo-niveau-'+(i+1));st={mode:'solo',lvl:i,qs:LV[i].b(),i:0,score:0,ok:0,res:[],lives:3};saveCur();scrollTo(0,0);ask()}
+function resumeLevel(){const c=getCur();if(!c)return soloMap();if((c.diff||2)!==solo.diff)setDiff(c.diff||2);st=c;scrollTo(0,0);ask()}
+function playLevel(i){track('solo-niveau-'+(i+1));if(!solo.diff){solo.diff=2;solo.prog[2]=solo.lvl}const lv=solo.diff===1?4:3;st={mode:'solo',diff:solo.diff||2,lvl:i,qs:LV[i].b(),i:0,score:0,ok:0,res:[],lives:lv,max:lv};saveCur();scrollTo(0,0);ask()}
 function levelEnd(){
   const L=LV[st.lvl],n=st.qs.length,pass=st.lives>0;
   if(pass&&st.lvl===solo.lvl){solo.lvl++;saveSolo()}
@@ -1553,12 +1573,12 @@ async function presReveal(img,name){
   $('#psh').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=cur;a.download='president-direction-55.jpg';document.body.append(a);a.click();a.remove();$('#pmsg').textContent='Image enregistrée. Sur téléphone : appui long sur l\'image pour la sauver.'};
 }
-function cert(){track('quete-terminee');
+function cert(){track('quete-terminee');if(solo.diff){(solo.done||(solo.done={}))[solo.diff]=1;saveSolo()}const MD=MODES[solo.diff||2];
   clearInterval(timer);scrollTo(0,0);finale();
   const name=solo.name||'Candidat mystère';
-  const txt=`J'ai pris la route du 55 jusqu'au bout : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À vous de jouer ! ${SITE}`;
+  const txt=`J'ai pris la route du 55 jusqu'au bout en mode ${MD.n} : je suis Président·e du jeu sur Direction 55, avec ${solo.cards.length} cartes candidats sur ${ALLC}. À vous de jouer ! ${SITE}`;
   app.innerHTML=`<section style="display:grid;gap:18px"><div class="cert"><p style="margin:0;font-weight:600">Bienvenue au 55, rue du Faubourg-Saint-Honoré</p>
-  <h1 style="margin-top:12px">Président·e du jeu</h1><div class="who" id="cn"></div>
+  <h1 style="margin-top:12px">Président·e du jeu</h1><p style="margin:0;font-weight:700">Mode ${MD.i} ${MD.n}</p><div class="who" id="cn"></div>
   <p style="margin:0">a franchi les 10 niveaux, d'électeur à président, et rencontré ${solo.cards.length} candidats sur ${ALLC}.</p></div>
   <div class="share" id="sh"></div>
   <div class="row"><button id="cp">Copier pour mes amis</button><button class="alt" id="jg">♪ Rejouer l'hymne</button><button class="alt" id="map">Voir ma route et mes cartes</button><button class="alt shareapp" type="button">📣 Partager l'appli</button></div><p style="text-align:center;margin:10px 0 0"><span class="small" style="display:block;margin-bottom:6px">Suivez Direction 55 :</span><a class="fbfollow" href="https://www.facebook.com/direction55.fr/" target="_blank" rel="noopener">👍 Facebook</a> <a class="fbfollow igfollow" href="https://www.instagram.com/direction55.fr/" target="_blank" rel="noopener">📸 Instagram</a> <a class="fbfollow ttfollow" href="https://www.tiktok.com/@direction55.fr" target="_blank" rel="noopener">🎵 TikTok</a></p><p class="small" id="cpmsg" style="margin:0"></p></section>`;
@@ -1566,6 +1586,7 @@ function cert(){track('quete-terminee');
   $('#cp').insertAdjacentHTML('beforebegin','<button id="img">📸 Partager mon image</button>');
   $('#cn').insertAdjacentHTML('afterend','<button class="play" id="pp" style="margin:6px auto 4px">🏛️ Mon portrait de président·e</button><p class="small" style="margin:0;color:#fff">Mettez votre photo : le mouton vous cède sa place devant l\'Élysée.</p>');$('#pp').onclick=presPortrait;$('#cpmsg').insertAdjacentHTML('afterend','<div id="prev"></div>');
   cardButton({kicker:'La route du 55 est terminée',big:'Élu·e !',line:`${solo.cards.length} cartes candidats sur ${ALLC}`,grade:name+', Président·e du jeu',text:txt});
+  if((solo.diff||2)<3){$('#cn').insertAdjacentHTML('beforebegin',`<button class="play" id="nm" style="margin:10px auto">Prêt·e pour la suite ? Mode ${MODES[(solo.diff||2)+1].i} ${MODES[(solo.diff||2)+1].n}</button>`);$('#nm').onclick=()=>{setDiff((solo.diff||2)+1);soloMap()}}
   $('#map').onclick=soloMap;$('#jg').onclick=finale;
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpmsg').textContent='Copié !'}catch(e){$('#cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessus.'}};
 }
